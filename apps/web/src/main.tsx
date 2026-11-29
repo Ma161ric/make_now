@@ -26,6 +26,7 @@ import { ImpressumScreen } from './screens/ImpressumScreen';
 import '@fontsource-variable/inter';
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/700.css';
+import { Analytics } from "@vercel/analytics/react";
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
@@ -58,6 +59,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
         </AuthProvider>
       </ThemeProvider>
       </ErrorBoundary>
+      <Analytics />
   </React.StrictMode>
 );
 
