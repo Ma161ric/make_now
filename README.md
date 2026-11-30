@@ -15,19 +15,21 @@ Live: https://make-now.vercel.app · privat betriebenes Projekt, kostenlos
 | **Wissen** | Was der Assistent sich über dich merkt, und Personen mit Beschreibung und Notizen; alles ansehen, ändern, löschen (Knopf oben im Assistenten) |
 | **Woche** | Die sieben Tage mit Terminen und geplanten Blöcken |
 | **Aufgaben** | Alle Aufgaben mit Dauer, Wichtigkeit, Wiederholung (täglich bis monatlich), Suche |
-| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, Daten herunterladen und löschen |
+| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, „Chat auf allen Geräten“, Daten herunterladen und löschen |
 
 Dazu im Hintergrund:
 
 - **Planung:** abends automatisch der nächste Tag, jederzeit von Hand. Kurze Aufgaben (bis 30 min) dürfen nach dem Zeitfenster bis zu einer letzten Uhrzeit liegen.
 - **Lernen:** nach frühestens drei Wochen schätzt DayFlow Dauern anhand deiner echten Zeiten.
 - **Erinnerungen:** Push-Nachricht kurz vor jedem Block und abends, wenn noch etwas offen ist.
+- **Mehrere Geräte:** Einstellungen, offene Vorschläge, Abendrückblick und Onboarding sind auf allen Geräten gleich; den Chat-Verlauf auf Wunsch auch.
 - **Offline und Updates:** installierbar als App (PWA); eine neue Version wird beim Zurückholen aus dem Hintergrund automatisch geladen.
+- **Nutzungsstatistik:** anonyme Seitenaufrufe über Vercel Web Analytics (ohne Cookies).
 
 ## Aufbau
 
 ```
-apps/web/            React + Vite, die App (Firebase Auth, Firestore direkt für Aufgaben)
+apps/web/            React + Vite, die App (Firebase Auth, Firestore direkt für Aufgaben und den Geräte-Sync)
 packages/core/       Logik ohne I/O: Modelle, Planung in freie Lücken, Validierung
 api/                 Vercel Functions (Server)
   calendar.ts        Kalender, Planung, Blöcke, Erinnerungen (eine Funktion, viele Aktionen)
@@ -41,6 +43,7 @@ api/                 Vercel Functions (Server)
 tests/server/        Server-Tests, laufen ohne Installation
 firestore.rules      Zugriffsregeln
 docs/                Doku (Architektur, Sicherheit, Tests, Einrichtung)
+adr/                 Architekturentscheidungen
 ```
 
 Mehr dazu: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
@@ -72,6 +75,10 @@ Details: [docs/TESTING.md](docs/TESTING.md)
 
 `main` ist geschützt: Änderungen kommen nur über Pull Requests. Vercel baut für jeden PR
 eine Vorschau und veröffentlicht `main` automatisch. Gemergte Zweige werden automatisch gelöscht.
+
+Ändert ein PR `firestore.rules`, müssen die Regeln **vor dem Mergen** von Hand veröffentlicht werden
+(`npx firebase deploy --only firestore:rules`), sonst lehnt Firestore die neuen Daten ab.
+Ein PR, der etwas an Funktionen, Daten oder Einrichtung ändert, passt auch die Doku hier und in `docs/` an.
 
 ## Einrichtung
 

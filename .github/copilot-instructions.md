@@ -13,3 +13,9 @@ Aktueller Aufbau: [README.md](../README.md) und [docs/ARCHITECTURE.md](../docs/A
 - Neue Firestore-Sammlungen brauchen eine Regel in `firestore.rules`; Server-Sammlungen bleiben für Clients gesperrt.
 - Was eine neue Funktion mit Nutzerdaten macht, gehört auch in die Datenschutzerklärung (`PrivacyPolicyScreen.tsx`).
 - Tests: Server-Logik in `tests/server/` (`npm run test:server`), Logik ohne I/O in `packages/core/test`.
+- Was auf allen Geräten gleich sein soll und im Browser-Speicher liegt, läuft über `apps/web/src/sync/cloudMirror.ts`
+  (neuer Name braucht einen Eintrag dort und in der `sync`-Regel in `firestore.rules`).
+- Ändert ein PR `firestore.rules`, im PR-Text darauf hinweisen: Regeln vor dem Mergen deployen.
+- **Doku aktuell halten:** Jede Änderung an Funktionen, Daten, Endpunkten, Einrichtung oder Sicherheit passt im selben PR
+  `README.md` und die betroffenen Dateien in `docs/` an; größere Entscheidungen bekommen ein ADR in `adr/`.
+  `docs/archiv/` und `/spec` sind historisch und werden nicht nachgezogen.

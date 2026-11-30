@@ -1,6 +1,6 @@
 # ADR 0001: MVP ohne Calendar Write
 
-**Status**: Accepted  
+**Status**: Accepted, teilweise ersetzt durch [ADR 0004](0004_calendar_write_own_calendar.md) (November 2026)  
 **Date**: 2025-01-09  
 **Deciders**: Product Team  
 **Tags**: mvp, calendar, scope

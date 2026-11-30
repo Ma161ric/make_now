@@ -6,8 +6,8 @@
 | [SECURITY.md](SECURITY.md) | Schutzmaßnahmen, Lücken melden, Audits |
 | [TESTING.md](TESTING.md) | Automatische Prüfungen, Server-Tests, Check auf dem iPhone |
 | [CALENDAR_SETUP.md](CALENDAR_SETUP.md) | Google Kalender, Firebase-Dienstkonto, Vercel-Variablen, Kalender-Link |
-| `collections-*.md` | Konzept für ein mögliches Collections-Feature (nicht umgesetzt) |
+| [archiv/](archiv) | Alte Konzepte, nicht umgesetzt (z. B. „Collections“: gespeicherte Inspiration → Tagesvorschläge) |
 
-Architekturentscheidungen: [`/adr`](../adr).
+Architekturentscheidungen: [`/adr`](../adr). Stand der Doku: November 2026.
 Die Spezifikation in [`/spec`](../spec) ist der ursprüngliche Plan vom Projektstart und
 beschreibt nicht den aktuellen Stand (z. B. WhatsApp und Gamification gibt es nicht).

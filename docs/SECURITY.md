@@ -17,7 +17,10 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 
 **Daten**
 - Firestore-Regeln: jedes Konto nur seine eigenen Daten; Aufgaben werden auf Felder und Längen geprüft;
+  der Geräte-Sync nur unter festen Namen, mit festen Feldern und höchstens 300 KB pro Dokument;
   Server-Sammlungen sind für Clients komplett gesperrt.
+- Den Chat-Verlauf speichert der Server nur, wenn der Nutzer „Chat auf allen Geräten“ einschaltet;
+  Ausschalten löscht die Kopie im Konto.
 - Google-Tokens, Push-Schlüssel und KI-Schlüssel liegen nur auf dem Server.
 - Google-Verbindung: OAuth-State signiert, 10 min gültig und an ein HttpOnly-Cookie des Browsers gebunden,
   der die Verbindung gestartet hat.
@@ -34,6 +37,7 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 - Content-Security-Policy erzwungen (Skripte nur von der eigenen Seite und Google/Firebase für den Login),
   HSTS, `X-Frame-Options: DENY`, `nosniff`, Referrer- und Permissions-Policy (`vercel.json`).
 - Keine Fremd-Ressourcen außer dem Google-Login; Schriften kommen aus dem eigenen Build.
+  Vercel Web Analytics läuft über die eigene Domain (`/_vercel/insights`) und setzt keine Cookies.
 - Der Firebase-Browserschlüssel ist auf die eigenen Domains beschränkt.
 - Beim Abmelden werden Push-Abo und lokale Daten des Kontos vom Gerät entfernt.
 - Firebase App Check ist eingebaut, aber erst aktiv, wenn der Schlüssel gesetzt ist (siehe unten).
