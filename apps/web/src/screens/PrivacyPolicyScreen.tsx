@@ -87,6 +87,14 @@ export const PrivacyPolicyScreen: React.FC = () => {
             um die Seite auszuliefern und Angriffe abzuwehren. DayFlow selbst wertet diese Daten nicht aus; sie liegen
             in den Protokollen des Hosters (Abschnitt 4).
           </p>
+          <h3>Nutzungsstatistik</h3>
+          <p>
+            Um zu sehen, welche Seiten der App genutzt werden, zählt DayFlow Seitenaufrufe mit Vercel Web Analytics. Erfasst
+            werden die aufgerufene Seite, die Seite, von der du kommst, das ungefähre Land sowie Browser, Betriebssystem und
+            Gerätetyp. Es werden keine Cookies gesetzt und nichts auf deinem Gerät gespeichert, und die Daten werden nicht mit
+            deinem Konto verknüpft. Um Besuche zu zählen, bildet Vercel aus den Anfragedaten eine Prüfsumme, die nach 24 Stunden
+            verworfen wird; deine IP-Adresse wird dafür nicht gespeichert. DayFlow sieht nur zusammengefasste Zahlen.
+          </p>
         </section>
 
         <section>
@@ -104,8 +112,16 @@ export const PrivacyPolicyScreen: React.FC = () => {
               <strong>Sicherheit, Missbrauchsschutz, Tageslimits, Server-Protokolle:</strong> Art. 6 Abs. 1 lit. f DSGVO.
               Das berechtigte Interesse ist ein sicherer, bezahlbarer Betrieb.
             </li>
+            <li>
+              <strong>Nutzungsstatistik:</strong> Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist, zu verstehen,
+              welche Teile der App genutzt werden, um sie zu verbessern. Du kannst jederzeit widersprechen (Art. 21 DSGVO),
+              zum Beispiel mit einem Inhaltsblocker oder per E-Mail.
+            </li>
           </ul>
-          <p>Es gibt keine Werbung, kein Tracking, keine Analyse-Tools und keinen Verkauf von Daten.</p>
+          <p>
+            Es gibt keine Werbung, kein Tracking über andere Websites hinweg, keine Profilbildung und keinen Verkauf von Daten.
+            Das einzige Analyse-Tool ist die anonyme Nutzungsstatistik oben.
+          </p>
         </section>
 
         <section>
@@ -118,7 +134,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
             </li>
             <li>
               <strong>Vercel Inc.</strong> (USA, Server in Frankfurt): Hosting der App und der Server-Funktionen,
-              Server-Protokolle.
+              Server-Protokolle und die anonyme Nutzungsstatistik (Vercel Web Analytics).
             </li>
             <li>
               <strong>Google Kalender</strong> (Google LLC): nur wenn du ihn verbindest.
@@ -158,6 +174,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
             <li>Chat-Verlauf und Zwischenspeicher: nur auf deinem Gerät, bis du dich abmeldest oder den Verlauf löschst.</li>
             <li>Die Inhalte, die an die KI gehen: DayFlow speichert sie nicht; für die Anbieter gelten deren Fristen.</li>
             <li>Server-Protokolle: nach den Fristen des Hosters, in der Regel wenige Tage.</li>
+            <li>Nutzungsstatistik: Die Prüfsumme zum Zählen von Besuchen wird nach 24 Stunden verworfen; übrig bleiben nur zusammengefasste Zahlen ohne Bezug zu dir.</li>
           </ul>
         </section>
 
@@ -184,7 +201,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
         <section>
           <h2>7. Speicher im Browser</h2>
           <p>
-            DayFlow nutzt keine Tracking-Cookies und lädt nichts von fremden Servern, auch keine Schriften. Im Speicher deines Browsers liegen nur Dinge, die die App zum Funktionieren
+            DayFlow nutzt keine Cookies für Tracking oder Statistik und lädt nichts von fremden Servern, auch keine Schriften. Im Speicher deines Browsers liegen nur Dinge, die die App zum Funktionieren
             braucht: deine Anmeldung, Design, Chat-Verlauf, zwischengespeicherte Pläne und eine Offline-Kopie der App. Für die
             Verbindung mit Google Kalender wird für höchstens 10 Minuten ein Cookie gesetzt, das den Vorgang an deinen Browser
             bindet. All das ist technisch notwendig (§ 25 Abs. 2 TDDDG) und braucht keine Einwilligung.
