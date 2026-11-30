@@ -6,13 +6,14 @@ Stand: November 2026
 
 ```
 iPhone / Browser (React-App, PWA)
-   │  Aufgaben, Notizen, Pläne ──────────────► Firestore (direkt, durch firestore.rules geschützt)
+   │  Aufgaben, Notizen, Pläne, Geräte-Sync ─► Firestore (direkt, durch firestore.rules geschützt)
    │  alles andere, mit Firebase-Login-Token ─► Vercel Functions /api  (Frankfurt)
    │                                              ├─ Firestore über firebase-admin (Server-Daten)
    │                                              ├─ Google Kalender (OAuth, Tokens nur auf dem Server)
    │                                              ├─ Groq / Anthropic (KI, Spracheingabe)
    │                                              └─ Push-Dienste (Apple, Google, Mozilla, Microsoft)
-   └─ Service Worker: Offline-Kopie, Push empfangen
+   ├─ Service Worker: Offline-Kopie, Push empfangen
+   └─ Vercel Web Analytics: anonyme Seitenaufrufe, gleiche Domain (/_vercel/insights), keine Cookies
 
 GitHub Actions (alle 5 min) ──OIDC-Token──► /api/cron/remind
 Vercel Cron (19:00 UTC) ──CRON_SECRET──────► /api/cron/plan-tomorrow
@@ -22,12 +23,16 @@ Firestore liegt in `europe-west3` (Frankfurt), die Functions laufen in `fra1`.
 
 ## App (`apps/web`)
 
-- **Bildschirme** in `src/screens`: `HeuteScreen`, `AssistentScreen`, `WocheScreen`,
+- **Bildschirme** in `src/screens`: `HeuteScreen`, `AssistentScreen`, `WissenScreen`, `WocheScreen`,
   `AufgabenScreen`, `SettingsScreen`, dazu Login, Registrierung, Onboarding und die Rechtsseiten.
 - **Aufgaben** liest und schreibt die App direkt in `users/{uid}/items` (`src/firebase/firestoreService.ts`,
-  `src/utils/storage.ts`). Wiederkehrende Aufgaben: `src/utils/repeat.ts`.
-- **Vorschläge** des Assistenten und aus Notizen liegen bis zum Annehmen im Browser-Speicher
-  (`src/utils/suggestions.ts`).
+  `src/storage.ts`). Wiederkehrende Aufgaben: `src/utils/repeat.ts`.
+- **Geräte-Sync** (`src/sync/cloudMirror.ts`, [ADR 0005](../adr/0005_device_sync_mirror.md)): Einstellungen
+  (`PreferencesContext`), offene Vorschläge (`utils/suggestions.ts`, höchstens 50 und 30 Tage), Antworten im
+  Abendrückblick (`utils/reviewAnswers.ts`, 14 Tage), Onboarding (`utils/onboarding.ts`) und, wenn eingeschaltet,
+  der Chat-Verlauf (letzte 60 Nachrichten). Die Bildschirme lesen und schreiben weiter synchron `localStorage`;
+  der Mirror spiegelt jeden Eintrag nach `users/{uid}/sync/{name}`, die neuere Seite gewinnt.
+- **Nur auf dem Gerät:** Design, Ansichts-Cache (`utils/viewCache.ts`), einmalige Hinweise.
 - **Gerät:** `src/utils/deviceData.ts` räumt beim Abmelden Push-Abo und lokale Daten weg;
   `src/utils/appUpdate.ts` lädt nach einem Deploy die neue Version, sobald niemand tippt;
   `src/hooks/useVisualViewport.ts` hält den Chat über der iPhone-Tastatur.
@@ -70,6 +75,7 @@ Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts
 | `users/{uid}/memories` | Nutzer (validiert, Text bis 300) | Gedächtnis: Fakten über dich |
 | `users/{uid}/people` | Nutzer (validiert, bis 50 Notizen) | Personen mit Beschreibung und Notizen |
 | `users/{uid}/time_log` | Nutzer lesen, Server schreiben | Erledigt-Zeiten fürs Lernen |
+| `users/{uid}/sync/{name}` | Nutzer (nur `prefs`, `suggestions`, `reviews`, `onboarding`, `chat`; `{data: string, updated_at: int}`, bis 300 KB) | Geräte-Sync, siehe oben |
 | `users/{uid}` (Dokument selbst) | Nutzer lesen | wird nicht genutzt |
 | `calendar_connections/{uid}` | nur Server | Einstellungen, Google-Token, Abo-Token, Rückgängig-Stand |
 | `dayflow_blocks/{uid}/items` | nur Server | Blöcke im lokalen Modus |

@@ -42,3 +42,4 @@ am besten in der App vom Home-Bildschirm:
 - [ ] Heute: Block antippen, verschieben, abhaken, Rückgängig
 - [ ] Erinnerung kommt kurz vor einem Block
 - [ ] Nach einem Deploy: App aus dem Hintergrund holen, neue Version ist da
+- [ ] Zwei Geräte: Stunden pro Tag am einen ändern, nach ein paar Sekunden am anderen sichtbar; Vorschlag am einen verwerfen, am anderen weg
