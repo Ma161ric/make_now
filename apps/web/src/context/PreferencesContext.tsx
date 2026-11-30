@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from '../auth/authContext';
+import { startCloudMirror, cloudSave, prefsKey, MIRROR_EVENT } from '../sync/cloudMirror';
 
 interface SchedulingLimits {
   max_long_tasks: number;    // 60-120 min
@@ -12,6 +13,8 @@ interface UserPreferences {
   timezone: string;
   maxHoursPerDay: number;    // 1-12 hours, default 8
   schedulingLimits: SchedulingLimits;
+  /** keep the chat history in the account, so it is the same on every device (opt-in) */
+  chatSync: boolean;
 }
 
 const calculateTaskLimits = (maxHoursPerDay: number): SchedulingLimits => {
@@ -40,6 +43,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
     : 'Europe/Berlin',
   maxHoursPerDay: 8,
   schedulingLimits: calculateTaskLimits(8),
+  chatSync: false,
 };
 
 /**
@@ -53,6 +57,7 @@ function normalizePreferences(stored: Partial<UserPreferences> | null | undefine
     ...prefs,
     maxHoursPerDay: hours,
     schedulingLimits: { ...calculateTaskLimits(hours), ...(stored?.schedulingLimits || {}) },
+    chatSync: prefs.chatSync === true,
   };
 }
 
@@ -63,6 +68,7 @@ interface PreferencesContextType {
   updateTimezone: (tz: string) => void;
   updateMaxHoursPerDay: (hours: number) => void;
   updateSchedulingLimits: (limits: SchedulingLimits) => void;
+  updateChatSync: (on: boolean) => void;
 }
 
 const PreferencesContext = createContext<PreferencesContextType | undefined>(undefined);
@@ -71,24 +77,41 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   const { user } = useAuth();
   const [preferences, setPreferencesState] = useState<UserPreferences>(DEFAULT_PREFERENCES);
 
-  // Load preferences from localStorage
+  // Load preferences from this device; the cloud mirror keeps them the same on all devices
   useEffect(() => {
-    if (user?.id) {
-      const stored = localStorage.getItem(`prefs-${user.id}`);
-      if (stored) {
-        try {
-          setPreferencesState(normalizePreferences(JSON.parse(stored)));
-        } catch (e) {
-          setPreferencesState(DEFAULT_PREFERENCES);
-        }
+    if (!user?.id) return;
+    const uid = user.id;
+    const load = () => {
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(prefsKey(uid));
+      } catch {
+        /* storage blocked */
       }
-    }
+      try {
+        setPreferencesState(stored ? normalizePreferences(JSON.parse(stored)) : DEFAULT_PREFERENCES);
+      } catch (e) {
+        setPreferencesState(DEFAULT_PREFERENCES);
+      }
+    };
+    load();
+    window.addEventListener(MIRROR_EVENT.prefs, load);
+    const stop = startCloudMirror(uid);
+    return () => {
+      window.removeEventListener(MIRROR_EVENT.prefs, load);
+      stop();
+    };
   }, [user?.id]);
 
   const setPreferences = (prefs: UserPreferences) => {
     setPreferencesState(prefs);
     if (user?.id) {
-      localStorage.setItem(`prefs-${user.id}`, JSON.stringify(prefs));
+      try {
+        localStorage.setItem(prefsKey(user.id), JSON.stringify(prefs));
+      } catch {
+        /* storage blocked */
+      }
+      cloudSave('prefs');
     }
   };
 
@@ -110,8 +133,12 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     setPreferences({ ...preferences, schedulingLimits: limits });
   };
 
+  const updateChatSync = (on: boolean) => {
+    setPreferences({ ...preferences, chatSync: on });
+  };
+
   return (
-    <PreferencesContext.Provider value={{ preferences, setPreferences, updateDefaultScreen, updateTimezone, updateMaxHoursPerDay, updateSchedulingLimits }}>
+    <PreferencesContext.Provider value={{ preferences, setPreferences, updateDefaultScreen, updateTimezone, updateMaxHoursPerDay, updateSchedulingLimits, updateChatSync }}>
       {children}
     </PreferencesContext.Provider>
   );
@@ -128,6 +155,7 @@ export function usePreferences() {
       updateTimezone: () => {},
       updateMaxHoursPerDay: () => {},
       updateSchedulingLimits: () => {},
+      updateChatSync: () => {},
     };
   }
   return context;

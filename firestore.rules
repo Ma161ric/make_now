@@ -71,6 +71,18 @@ service cloud.firestore {
           && (!('notes' in request.resource.data) || (request.resource.data.notes is list && request.resource.data.notes.size() <= 50));
       }
 
+      // settings, open proposals, evening-review answers, onboarding flag and (opt-in) chat history,
+      // mirrored from the device so every device shows the same (apps/web/src/sync/cloudMirror.ts)
+      match /sync/{name} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && name in ['prefs', 'suggestions', 'reviews', 'onboarding', 'chat']
+          && request.resource.data.keys().hasOnly(['data', 'updated_at'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 300000
+          && request.resource.data.updated_at is int;
+      }
+
       // written by the server only (learning data); you may look at it
       match /time_log/{entryId} {
         allow read: if isOwner(userId);

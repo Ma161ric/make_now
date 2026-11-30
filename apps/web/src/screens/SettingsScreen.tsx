@@ -4,7 +4,9 @@ import { API_BASE, authHeaders } from '../utils/apiAuth';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { useTheme } from '../theme/themeContext';
-import { CalendarSettings, Row } from '../components/CalendarSettings';
+import { CalendarSettings, Row, Switch } from '../components/CalendarSettings';
+import { usePreferences } from '../context/PreferencesContext';
+import { cloudSave, cloudDelete } from '../sync/cloudMirror';
 import styles from './SettingsScreen.module.css';
 
 export const SettingsScreen: React.FC = () => {
@@ -90,6 +92,13 @@ const DataSettings: React.FC<{ onDeleted: () => void }> = ({ onDeleted }) => {
   const [learning, setLearning] = useState<{ factor: number; active: boolean; days_needed: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const { preferences, updateChatSync } = usePreferences();
+
+  const toggleChatSync = (on: boolean) => {
+    updateChatSync(on);
+    if (on) cloudSave('chat', { force: true });
+    else cloudDelete('chat');
+  };
 
   useEffect(() => {
     account<{ learned_entries: number; learning?: { factor: number; active: boolean; days_needed: number } }>()
@@ -161,7 +170,13 @@ const DataSettings: React.FC<{ onDeleted: () => void }> = ({ onDeleted }) => {
       >
         <button className={styles.ghost} onClick={forget} disabled={busy || learned === 0}>Zurücksetzen</button>
       </Row>
-      <Row label="Daten herunterladen" hint="Alles, was DayFlow über dich gespeichert hat, als Datei: Konto, Aufgaben, Notizen, Pläne, gelernte Zeiten und Einstellungen.">
+      <Row
+        label="Chat auf allen Geräten"
+        hint="Speichert die letzten Nachrichten mit dem Assistenten in deinem Konto, damit du auf Handy und Computer denselben Verlauf siehst. Aus: Der Verlauf bleibt nur auf diesem Gerät, die Kopie im Konto wird gelöscht."
+      >
+        <Switch checked={preferences.chatSync} onChange={toggleChatSync} label="Chat auf allen Geräten" />
+      </Row>
+      <Row label="Daten herunterladen" hint="Alles, was DayFlow über dich gespeichert hat, als Datei: Konto, Aufgaben, Notizen, Pläne, Vorschläge, gelernte Zeiten und Einstellungen.">
         <button className={styles.ghost} onClick={download} disabled={busy}>Herunterladen</button>
       </Row>
       <Row label="Konto löschen" hint="Löscht dein Konto und alles, was DayFlow über dich gespeichert hat. Das geht nicht rückgängig.">

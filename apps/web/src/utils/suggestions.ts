@@ -1,9 +1,11 @@
 /**
  * Suggestions = what the AI recognised in a note, waiting for ✓ or ×.
- * Kept in localStorage per user until confirmed (becomes a task) or dropped.
+ * Kept per user until confirmed (becomes a task) or dropped, at most 50 and at most 30 days.
+ * Stored on this device and mirrored to the account, so every device shows the same list.
  */
 import type { ExtractionResponse, Importance, Task, TaskFields, EventFields, IdeaFields } from '@make-now/core';
 import { uuid } from '../utils';
+import { cloudSave, suggestionsKey, MIRROR_EVENT } from '../sync/cloudMirror';
 
 export interface Suggestion {
   id: string;
@@ -27,19 +29,32 @@ export interface Suggestion {
   created_at: string;
 }
 
-const key = (uid: string) => `dayflow_suggestions_${uid}`;
-const EVENT = 'dayflow:suggestions';
+const key = suggestionsKey;
+const EVENT = MIRROR_EVENT.suggestions;
+const MAX_AGE_MS = 30 * 24 * 60 * 60_000;
+
+/** Unanswered suggestions do not stay forever. */
+const fresh = (list: Suggestion[]) => {
+  const cutoff = Date.now() - MAX_AGE_MS;
+  return list.filter((s) => !s.created_at || Date.parse(s.created_at) >= cutoff || Number.isNaN(Date.parse(s.created_at)));
+};
 
 export function loadSuggestions(uid: string): Suggestion[] {
   try {
-    return JSON.parse(localStorage.getItem(key(uid)) || '[]');
+    const list = JSON.parse(localStorage.getItem(key(uid)) || '[]');
+    return Array.isArray(list) ? fresh(list) : [];
   } catch {
     return [];
   }
 }
 
 export function saveSuggestions(uid: string, list: Suggestion[]) {
-  localStorage.setItem(key(uid), JSON.stringify(list.slice(0, 50)));
+  try {
+    localStorage.setItem(key(uid), JSON.stringify(fresh(list).slice(0, 50)));
+  } catch {
+    /* storage blocked */
+  }
+  cloudSave('suggestions');
   window.dispatchEvent(new CustomEvent(EVENT));
 }
 

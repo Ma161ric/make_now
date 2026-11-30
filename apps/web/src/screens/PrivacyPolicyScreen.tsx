@@ -46,7 +46,8 @@ export const PrivacyPolicyScreen: React.FC = () => {
           </p>
           <h3>Was du in der App anlegst</h3>
           <p>
-            Aufgaben, Notizen, Tagespläne, Einstellungen sowie die Zeiten, zu denen du Aufgaben erledigst. Aus diesen Zeiten
+            Aufgaben, Notizen, Tagespläne, Einstellungen, deine Antworten im Abendrückblick sowie die Zeiten, zu denen du
+            Aufgaben erledigst. Aus diesen Zeiten
             lernt DayFlow, wie lange Aufgaben bei dir dauern; das beginnt frühestens nach drei Wochen und lässt sich in den
             Einstellungen zurücksetzen.
           </p>
@@ -63,9 +64,19 @@ export const PrivacyPolicyScreen: React.FC = () => {
             Was du dem Assistenten schreibst, eine Notiz zum Auswerten oder eine Sprachaufnahme wird zusammen mit den Titeln
             deiner offenen Aufgaben an einen KI-Anbieter (Abschnitt 4) geschickt, damit er antworten und Vorschläge machen
             kann. Beim Chat gehen außerdem dein Wissen (siehe unten) und deine Termine der nächsten sieben Tage (Titel, Zeit,
-            Ort) mit, damit der Assistent sie berücksichtigen kann. DayFlow speichert diese Inhalte nicht auf dem Server. Der Chat-Verlauf liegt nur im Speicher deines
-            Browsers und wird beim Abmelden gelöscht. Pro Tag wird gezählt, wie oft du die KI nutzt, um Missbrauch und Kosten
-            zu begrenzen.
+            Ort) mit, damit der Assistent sie berücksichtigen kann. Pro Tag wird gezählt, wie oft du die KI nutzt, um
+            Missbrauch und Kosten zu begrenzen.
+          </p>
+          <p>
+            Was die KI dabei erkennt (Vorschläge für Aufgaben, Termine, Notizen), speichert DayFlow in deinem Konto, zusammen
+            mit dem Satz, aus dem der Vorschlag entstanden ist, damit du ihn auf jedem Gerät bestätigen oder verwerfen kannst.
+            Sobald du das tust, ist der Vorschlag weg; unbeantwortete Vorschläge werden nach 30 Tagen gelöscht.
+          </p>
+          <p>
+            Der Chat-Verlauf liegt normalerweise nur im Speicher deines Browsers und wird beim Abmelden dort gelöscht.
+            Schaltest du in den Einstellungen „Chat auf allen Geräten“ ein, speichert DayFlow die letzten 60 Nachrichten
+            zusätzlich in deinem Konto, damit du auf allen Geräten denselben Verlauf siehst. Schaltest du es wieder aus, wird
+            diese Kopie gelöscht.
           </p>
           <h3>Wissen: Gedächtnis und Personen</h3>
           <p>
@@ -168,11 +179,13 @@ export const PrivacyPolicyScreen: React.FC = () => {
           <h2>5. Wie lange Daten bleiben</h2>
           <ul>
             <li>Konto, Aufgaben, Pläne, Einstellungen, gelernte Zeiten und dein Wissen (Gedächtnis, Personen): bis du sie oder dein Konto löschst.</li>
+            <li>Vorschläge der KI: bis du sie bestätigst oder verwirfst, höchstens 30 Tage.</li>
+            <li>Antworten im Abendrückblick: 14 Tage.</li>
             <li>Zugang zu Google Kalender: bis du ihn in den Einstellungen trennst oder das Konto löschst.</li>
             <li>Push-Adressen: bis du Erinnerungen ausschaltest, dich abmeldest oder das Konto löschst.</li>
             <li>Tageszähler für die KI-Nutzung (nur Anzahl und Datum): bis du das Konto löschst.</li>
-            <li>Chat-Verlauf und Zwischenspeicher: nur auf deinem Gerät, bis du dich abmeldest oder den Verlauf löschst.</li>
-            <li>Die Inhalte, die an die KI gehen: DayFlow speichert sie nicht; für die Anbieter gelten deren Fristen.</li>
+            <li>Chat-Verlauf und Zwischenspeicher: auf deinem Gerät, bis du dich abmeldest oder den Verlauf löschst. Mit „Chat auf allen Geräten“ zusätzlich die letzten 60 Nachrichten im Konto, bis du es ausschaltest, den Verlauf löschst oder das Konto löschst.</li>
+            <li>Die Inhalte, die an die KI gehen: DayFlow speichert darüber hinaus nichts davon; für die Anbieter gelten deren Fristen.</li>
             <li>Server-Protokolle: nach den Fristen des Hosters, in der Regel wenige Tage.</li>
             <li>Nutzungsstatistik: Die Prüfsumme zum Zählen von Besuchen wird nach 24 Stunden verworfen; übrig bleiben nur zusammengefasste Zahlen ohne Bezug zu dir.</li>
           </ul>
@@ -202,7 +215,8 @@ export const PrivacyPolicyScreen: React.FC = () => {
           <h2>7. Speicher im Browser</h2>
           <p>
             DayFlow nutzt keine Cookies für Tracking oder Statistik und lädt nichts von fremden Servern, auch keine Schriften. Im Speicher deines Browsers liegen nur Dinge, die die App zum Funktionieren
-            braucht: deine Anmeldung, Design, Chat-Verlauf, zwischengespeicherte Pläne und eine Offline-Kopie der App. Für die
+            braucht: deine Anmeldung, Design, Einstellungen, Chat-Verlauf, offene Vorschläge, zwischengespeicherte Pläne und
+            eine Offline-Kopie der App. Für die
             Verbindung mit Google Kalender wird für höchstens 10 Minuten ein Cookie gesetzt, das den Vorgang an deinen Browser
             bindet. All das ist technisch notwendig (§ 25 Abs. 2 TDDDG) und braucht keine Einwilligung.
           </p>

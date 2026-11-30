@@ -13,6 +13,8 @@ import { API_BASE, authHeaders } from '../utils/apiAuth';
 import { IconArrowRight, IconX } from '../components/Icons';
 import { MicButton } from '../components/MicButton';
 import { loadSuggestions, saveSuggestions, fromExtraction, suggestionToTask, type Suggestion } from '../utils/suggestions';
+import { loadReviewAnswers, saveReviewAnswers } from '../utils/reviewAnswers';
+import { MIRROR_EVENT } from '../sync/cloudMirror';
 import { layoutLanes } from '../utils/lanes';
 import { readCache, writeCache } from '../utils/viewCache';
 import styles from './HeuteScreen.module.css';
@@ -181,19 +183,24 @@ export const HeuteScreen: React.FC = () => {
   }, [items, doneIds, t]);
 
   // Evening: ask what got done. From 19:00, or earlier once every planned task is over.
-  const reviewKey = `dayflow-review-${timeline?.date || ''}`;
+  // answers are kept per day in the account, so the other device does not ask again
+  const reviewDate = timeline?.date || '';
+  const reviewUid = firebaseUser?.uid || user?.id || '';
   const [answered, setAnswered] = useState<string[]>([]);
   useEffect(() => {
-    try {
-      setAnswered(JSON.parse(localStorage.getItem(reviewKey) || '[]'));
-    } catch {
+    if (!reviewUid || !reviewDate) {
       setAnswered([]);
+      return;
     }
-  }, [reviewKey]);
+    const load = () => setAnswered(loadReviewAnswers(reviewUid)[reviewDate] || []);
+    load();
+    window.addEventListener(MIRROR_EVENT.reviews, load);
+    return () => window.removeEventListener(MIRROR_EVENT.reviews, load);
+  }, [reviewUid, reviewDate]);
   const answer = (id: string) => {
     setAnswered((a) => {
       const next = [...a, id];
-      try { localStorage.setItem(reviewKey, JSON.stringify(next)); } catch { /* ignore */ }
+      if (reviewUid && reviewDate) saveReviewAnswers(reviewUid, reviewDate, next);
       return next;
     });
   };

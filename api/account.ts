@@ -34,6 +34,15 @@ function plain(v: any): any {
   return v;
 }
 
+/** sync/* keeps the device copy as a JSON string: unpack it so the export is readable */
+function readableSync(d: Record<string, unknown>): Record<string, unknown> {
+  try {
+    return { ...d, data: typeof d.data === 'string' ? JSON.parse(d.data) : d.data };
+  } catch {
+    return d;
+  }
+}
+
 async function exportEverything(uid: string) {
   const firestore = db();
   const user = await adminAuth().getUser(uid);
@@ -41,7 +50,7 @@ async function exportEverything(uid: string) {
   const collections: Record<string, unknown[]> = {};
   for (const col of userCols) {
     const snap = await col.get();
-    collections[col.id] = snap.docs.map((d) => ({ id: d.id, ...plain(d.data()) }));
+    collections[col.id] = snap.docs.map((d) => ({ id: d.id, ...plain(col.id === 'sync' ? readableSync(d.data()) : d.data()) }));
   }
   const conn = (await firestore.doc(`calendar_connections/${uid}`).get()).data() || null;
   // keys and tokens stay out of the file: they are access keys, not data about you

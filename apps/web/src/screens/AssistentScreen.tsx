@@ -25,6 +25,7 @@ import {
   durationLabel,
   isKnowledge,
 } from '../utils/suggestions';
+import { cloudSave, chatKey, MIRROR_EVENT } from '../sync/cloudMirror';
 import styles from './AssistentScreen.module.css';
 
 /** What happened to a proposal of this message (shown as one line under it) */
@@ -59,7 +60,6 @@ function inOrder(m: ChatMessage, open: Suggestion[]): (Suggestion | Done)[] {
   const seen = new Set(m.order);
   return [...list, ...open.filter((s) => !seen.has(s.id)), ...done.filter((d) => !seen.has(d.id))];
 }
-const chatKey = (uid: string) => `dayflow_chat_${uid}`;
 const DURATIONS = [10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
 function loadHistory(uid: string): ChatMessage[] {
@@ -136,6 +136,8 @@ export const AssistentScreen: React.FC = () => {
   const [placing, setPlacing] = useState(false);
   /** phone bottom sheet: list of open proposals, or one proposal being edited */
   const [sheet, setSheet] = useState<null | 'list' | { edit: string }>(null);
+  const sendingRef = useRef(false);
+  sendingRef.current = sending;
   const bottomRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // Scroll only the message list (scrollIntoView would also move the whole page on iPhones)
@@ -200,11 +202,27 @@ export const AssistentScreen: React.FC = () => {
     if (!uid) return;
     setMessages(loadHistory(uid));
     setSuggestions(loadSuggestions(uid));
-    return onSuggestionsChange(() => setSuggestions(loadSuggestions(uid)));
+    // chat changed on another device (only when chat sync is on); not in the middle of an answer
+    const reloadChat = () => {
+      if (!sendingRef.current) setMessages(loadHistory(uid));
+    };
+    window.addEventListener(MIRROR_EVENT.chat, reloadChat);
+    const stopSuggestions = onSuggestionsChange(() => setSuggestions(loadSuggestions(uid)));
+    return () => {
+      window.removeEventListener(MIRROR_EVENT.chat, reloadChat);
+      stopSuggestions();
+    };
   }, [uid]);
 
   useEffect(() => {
-    if (uid) localStorage.setItem(chatKey(uid), JSON.stringify(messages.slice(-HISTORY_LIMIT)));
+    if (uid) {
+      try {
+        localStorage.setItem(chatKey(uid), JSON.stringify(messages.slice(-HISTORY_LIMIT)));
+      } catch {
+        /* storage blocked */
+      }
+      cloudSave('chat');
+    }
     if (!messages.length) return;
     // opening the chat: jump straight to the end instead of animating through the whole history
     if (firstScroll.current) {
