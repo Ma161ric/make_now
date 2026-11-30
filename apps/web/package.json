@@ -19,7 +19,7 @@
     "@vercel/analytics": "^2.0.1",
     "firebase": "^12.7.0",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
+    "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@testing-library/react": "^14.1.2",
     "@testing-library/user-event": "^14.6.13",
     "@types/react": "^18.2.55",
-    "@types/react-dom": "^18.2.18",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.2.1",
     "@vitest/coverage-v8": "^4.1.12",
     "@vitest/ui": "^4.1.12",
