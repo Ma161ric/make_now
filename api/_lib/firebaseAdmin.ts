@@ -9,7 +9,7 @@ import { initializeApp, cert, getApps, type App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAppCheck } from 'firebase-admin/app-check';
-import type { VercelRequest } from '@vercel/node';
+import type { VercelRequest } from './vercel.js';
 
 function app(): App {
   const existing = getApps()[0];

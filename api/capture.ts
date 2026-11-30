@@ -6,7 +6,7 @@
  *
  * Saves a link plus "what do you want to do with it" to users/{uid}/saved. See _lib/capture.ts.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { HttpError } from './_lib/firebaseAdmin.js';
 import { captureFrom, saveCaptured, uidForToken } from './_lib/capture.js';
 

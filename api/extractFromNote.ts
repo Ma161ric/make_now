@@ -1,4 +1,4 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { complete, prompt, extractJson, UserKeyError } from './_lib/llm.js';
 import { requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
 import { loadUserKey } from './_lib/aiKeys.js';

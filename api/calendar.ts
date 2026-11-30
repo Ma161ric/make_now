@@ -21,7 +21,7 @@
  *   GET  /api/feed/:token          -> the plan as subscribable calendar (.ics), no login (secret token)
  *   POST /api/calendar/disconnect  revoke + delete connection (auth)
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { requireUser, HttpError } from './_lib/firebaseAdmin.js';
 import * as google from './_lib/google.js';

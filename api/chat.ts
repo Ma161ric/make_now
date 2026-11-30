@@ -8,7 +8,7 @@
  * things through and PROPOSES to-dos, appointments, facts to remember and notes
  * about people. Nothing is saved here: the user confirms each proposal in the app.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { db, requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
 import { complete, extractJson, UserKeyError, type LlmMessage } from './_lib/llm.js';
 import { loadUserKey } from './_lib/aiKeys.js';

@@ -6,7 +6,7 @@
  *  - shortly before each DayFlow block (task, sport, appointment): "In 10 Min: …"
  *  - in the evening, once: "Wie lief dein Tag?" if planned tasks are still open
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../_lib/vercel.js';
 import { db } from '../_lib/firebaseAdmin.js';
 import { openWorkspace } from '../_lib/workspace.js';
 import { pushToUser } from '../_lib/webpush.js';
