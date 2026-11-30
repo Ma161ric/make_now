@@ -10,7 +10,10 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 **Zugang**
 - Jeder Server-Endpunkt verlangt ein gültiges Firebase-Login-Token; Ausnahmen sind nur
   `/api/health` (gibt nur `ok` oder `gestört` aus), der Kalender-Abo-Link (zufälliges Token,
-  jederzeit neu erzeugbar) und die Cron-Endpunkte.
+  jederzeit neu erzeugbar), `/api/capture` und die Cron-Endpunkte.
+- `/api/capture` (Kurzbefehl): persönlicher Merken-Schlüssel (`dfc_` + 192 Bit Zufall), nur als SHA-256 gespeichert,
+  einmal angezeigt, jederzeit ersetz- oder abschaltbar. Er kann nur Einträge in Gemerkt anlegen (höchstens 50 am Tag),
+  nichts lesen. Links werden nur gespeichert, nie vom Server abgerufen.
 - Cron: `plan-tomorrow` braucht `CRON_SECRET`; `remind` akzeptiert zusätzlich das OIDC-Token
   des GitHub-Workflows, geprüft auf Signatur, Audience, Repo, Branch `main`, Workflow-Datei und Auslöser.
 - Passwörter: mindestens 12 Zeichen (Firebase-Richtlinie erzwungen). Unbestätigte E-Mail: nur 15 KI-Anfragen am Tag.

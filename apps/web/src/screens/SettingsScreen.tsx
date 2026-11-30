@@ -57,6 +57,8 @@ export const SettingsScreen: React.FC = () => {
 
       <AiSettings />
 
+      <CaptureSettings />
+
       <DataSettings onDeleted={async () => {
         // logout clears this device (chat, cached plans, local state)
         await logout().catch(() => {});
@@ -88,6 +90,122 @@ function learningText(l: { factor: number; active: boolean; days_needed: number 
   const pct = Math.round(Math.abs(l.factor - 1) * 100);
   return l.factor > 1 ? `DayFlow plant Aufgaben ${pct} % länger ein.` : `DayFlow plant Aufgaben ${pct} % kürzer ein.`;
 }
+
+type CaptureInfo = { created_at: string; last_used_at: string | null };
+const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** Kurzbefehl "In DayFlow merken": a personal key so the iPhone share sheet can save to Gemerkt */
+const CaptureSettings: React.FC = () => {
+  const [info, setInfo] = useState<CaptureInfo | null | undefined>(undefined);
+  const [token, setToken] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const endpoint = `${API_BASE.startsWith('http') ? API_BASE : window.location.origin + API_BASE}/capture`;
+
+  useEffect(() => {
+    account<{ capture?: CaptureInfo | null }>()
+      .then((r) => setInfo(r.capture ?? null))
+      .catch(() => setInfo(null))
+      // coming from Gemerkt ("Einstellungen → Merken"): jump here once the section has its height
+      .finally(() => window.location.hash === '#merken' && setTimeout(() => document.getElementById('merken')?.scrollIntoView({ block: 'start' }), 50));
+  }, []);
+
+  const create = async () => {
+    if (info && !window.confirm('Neuen Schlüssel erzeugen? Der alte hört sofort auf zu funktionieren, du musst ihn im Kurzbefehl ersetzen.')) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const r = await account<{ token: string; created_at: string }>({ action: 'capture_token_create' });
+      setToken(r.token);
+      setInfo({ created_at: r.created_at, last_used_at: null });
+    } catch (e: any) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const off = async () => {
+    if (!window.confirm('Merken per Kurzbefehl ausschalten? Was du schon gemerkt hast, bleibt.')) return;
+    setBusy(true);
+    try {
+      await account({ action: 'capture_token_delete' });
+      setInfo(null);
+      setToken(null);
+      setMessage('Ausgeschaltet. Der Kurzbefehl kann nichts mehr speichern.');
+    } catch (e: any) {
+      setMessage(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copy = async (what: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(what);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      window.prompt('Kopieren:', text);
+    }
+  };
+
+  return (
+    <section className={styles.section} aria-labelledby="merken-h" id="merken">
+      <h2 id="merken-h">Merken</h2>
+      {message && <p className={styles.notice} role="status">{message}</p>}
+      <Row
+        label="Aus Instagram & Co. merken"
+        hint={
+          info
+            ? `Aktiv seit ${shortDate(info.created_at)}${info.last_used_at ? `, zuletzt benutzt am ${shortDate(info.last_used_at)}` : ', noch nicht benutzt'}. Was du teilst, landet unter Aufgaben → Gemerkt.`
+            : 'Mit einem Kurzbefehl auf dem iPhone teilst du ein Reel oder einen Link an DayFlow und sagst kurz, was du daraus machen willst. Es landet unter Aufgaben → Gemerkt.'
+        }
+      >
+        {info === undefined ? null : info ? (
+          <button className={`${styles.ghost} ${styles.danger}`} onClick={off} disabled={busy}>Ausschalten</button>
+        ) : (
+          <button className={styles.ghost} onClick={create} disabled={busy}>Einrichten</button>
+        )}
+      </Row>
+
+      {token && (
+        <div className={styles.step}>
+          <p className={styles.stepHead}><span className={styles.stepNum}>!</span>Dein Merken-Schlüssel</p>
+          <p className={styles.hint}>Wird nur jetzt angezeigt. Kopier ihn in den Kurzbefehl (Schritt 4). Wer ihn hat, kann Dinge in dein Gemerkt legen, sonst nichts.</p>
+          <div className={styles.stepActions}>
+            <code className={styles.hint} style={{ overflowWrap: 'anywhere' }}>{token}</code>
+            <button className={styles.ghost} onClick={() => copy('token', token)}>{copied === 'token' ? 'Kopiert' : 'Schlüssel kopieren'}</button>
+          </div>
+        </div>
+      )}
+
+      {info && (
+        <details className={styles.step}>
+          <summary className={styles.stepHead}>Kurzbefehl einrichten (einmal, ca. 3 Minuten)</summary>
+          <ol className={styles.hint}>
+            <li>Auf dem iPhone die App <strong>Kurzbefehle</strong> öffnen, unten <strong>+</strong>, oben als Namen „In DayFlow merken“.</li>
+            <li>Unten auf <strong>ⓘ</strong> (Details) → <strong>Im Share-Sheet anzeigen</strong> einschalten. Bei „Empfängt“ nur <strong>URLs</strong> und <strong>Text</strong> anhaken.</li>
+            <li>Aktion <strong>Nach Eingabe fragen</strong> hinzufügen, Frage: „Was willst du daraus machen?“. Antworten kannst du später auch per Diktat (Mikrofon auf der Tastatur).</li>
+            <li>
+              Aktion <strong>Inhalte von URL abrufen</strong> hinzufügen. URL:
+              <div className={styles.stepActions}>
+                <code style={{ overflowWrap: 'anywhere' }}>{endpoint}</code>
+                <button className={styles.ghost} onClick={() => copy('url', endpoint)}>{copied === 'url' ? 'Kopiert' : 'Kopieren'}</button>
+              </div>
+              Auf „Mehr anzeigen“: Methode <strong>POST</strong>; Header: Schlüssel <code>Authorization</code>, Wert <code>Bearer </code> und direkt dahinter dein Merken-Schlüssel;
+              Anforderungstext <strong>JSON</strong> mit zwei Feldern (Text): <code>url</code> = <em>Kurzbefehleingabe</em> und <code>note</code> = <em>Angegebene Eingabe</em>.
+            </li>
+            <li>Aktion <strong>Mitteilung anzeigen</strong> mit <em>Inhalte der URL</em>, dann siehst du „Gemerkt: …“.</li>
+            <li>Testen: in Instagram bei einem Reel <strong>Teilen</strong> → ganz unten <strong>In DayFlow merken</strong>.</li>
+          </ol>
+          <p className={styles.hint}>Schlüssel verloren? Oben ausschalten und neu einrichten, dann im Kurzbefehl den neuen eintragen.</p>
+        </details>
+      )}
+    </section>
+  );
+};
 
 type AiKeyInfo = { provider: 'groq' | 'anthropic'; last4: string; added_at: string };
 const PROVIDER_LABEL = { groq: 'Groq', anthropic: 'Anthropic' } as const;

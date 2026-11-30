@@ -131,6 +131,8 @@
 
 .h1 { margin: 0; font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
 .headerRow { display: flex; align-items: center; gap: var(--space-3); justify-content: space-between; flex-wrap: wrap; }
+.headerActions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.headerActions a { display: inline-flex; align-items: center; text-decoration: none; }
 .addForm { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); background: var(--bg-secondary); border: 1px solid var(--border-color); }
 .addRow { display: flex; gap: var(--space-2); }
 .addRow .input { flex: 1; min-width: 0; }

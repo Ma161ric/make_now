@@ -15,7 +15,8 @@ Live: https://make-now.vercel.app · privat betriebenes Projekt, kostenlos
 | **Wissen** | Was der Assistent sich über dich merkt, und Personen mit Beschreibung und Notizen; alles ansehen, ändern, löschen (Knopf oben im Assistenten) |
 | **Woche** | Die sieben Tage mit Terminen und geplanten Blöcken |
 | **Aufgaben** | Alle Aufgaben mit Dauer, Wichtigkeit, Wiederholung (täglich bis monatlich), Suche |
-| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, KI (Gratis-Kontingent oder eigener Groq-/Anthropic-Schlüssel), „Chat auf allen Geräten“, Daten herunterladen und löschen |
+| **Gemerkt** | Was du irgendwann machen willst, z. B. aus Instagram: per Kurzbefehl im Teilen-Menü („Was willst du daraus machen?“) oder von Hand; mit einem Tipp wird es eine Aufgabe (Knopf oben in Aufgaben) |
+| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, KI (Gratis-Kontingent oder eigener Groq-/Anthropic-Schlüssel), Merken (Kurzbefehl einrichten), „Chat auf allen Geräten“, Daten herunterladen und löschen |
 
 Dazu im Hintergrund:
 
@@ -37,7 +38,8 @@ api/                 Vercel Functions (Server)
   chat.ts            Assistent
   extractFromNote.ts Notiz → Vorschläge
   transcribe.ts      Spracheingabe
-  account.ts         Daten herunterladen, Gelerntes zurücksetzen, Konto löschen, eigener KI-Schlüssel
+  account.ts         Daten herunterladen, Gelerntes zurücksetzen, Konto löschen, eigener KI-Schlüssel, Merken-Schlüssel
+  capture.ts         Kurzbefehl „In DayFlow merken“ → Gemerkt
   health.ts          Erreichbarkeit
   cron/              plan-tomorrow (abends), remind (alle 5 min, von GitHub Actions)
   _lib/              gemeinsamer Server-Code

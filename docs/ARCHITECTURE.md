@@ -24,7 +24,7 @@ Firestore liegt in `europe-west3` (Frankfurt), die Functions laufen in `fra1`.
 ## App (`apps/web`)
 
 - **Bildschirme** in `src/screens`: `HeuteScreen`, `AssistentScreen`, `WissenScreen`, `WocheScreen`,
-  `AufgabenScreen`, `SettingsScreen`, dazu Login, Registrierung, Onboarding und die Rechtsseiten.
+  `AufgabenScreen`, `GemerktScreen`, `SettingsScreen`, dazu Login, Registrierung, Onboarding und die Rechtsseiten.
 - **Aufgaben** liest und schreibt die App direkt in `users/{uid}/items` (`src/firebase/firestoreService.ts`,
   `src/storage.ts`). Wiederkehrende Aufgaben: `src/utils/repeat.ts`.
 - **Geräte-Sync** (`src/sync/cloudMirror.ts`, [ADR 0005](../adr/0005_device_sync_mirror.md)): Einstellungen
@@ -32,6 +32,8 @@ Firestore liegt in `europe-west3` (Frankfurt), die Functions laufen in `fra1`.
   Abendrückblick (`utils/reviewAnswers.ts`, 14 Tage), Onboarding (`utils/onboarding.ts`) und, wenn eingeschaltet,
   der Chat-Verlauf (letzte 60 Nachrichten). Die Bildschirme lesen und schreiben weiter synchron `localStorage`;
   der Mirror spiegelt jeden Eintrag nach `users/{uid}/sync/{name}`, die neuere Seite gewinnt.
+- **Gemerkt** (`src/utils/saved.ts`, `users/{uid}/saved`): Links und Ideen für später, direkt in Firestore.
+  „Als Aufgabe“ legt eine normale Aufgabe an (Link in den Notizen) und markiert den Eintrag als erledigt.
 - **Nur auf dem Gerät:** Design, Ansichts-Cache (`utils/viewCache.ts`), einmalige Hinweise.
 - **Gerät:** `src/utils/deviceData.ts` räumt beim Abmelden Push-Abo und lokale Daten weg;
   `src/utils/appUpdate.ts` lädt nach einem Deploy die neue Version, sobald niemand tippt;
@@ -41,7 +43,7 @@ Firestore liegt in `europe-west3` (Frankfurt), die Functions laufen in `fra1`.
 ## Server (`api/`)
 
 Jeder Endpunkt prüft das Firebase-Login-Token (`_lib/firebaseAdmin.ts`), außer `health`,
-dem Kalender-Abo-Link und den Cron-Endpunkten (eigene Prüfung, siehe unten).
+dem Kalender-Abo-Link, `capture` (persönlicher Merken-Schlüssel) und den Cron-Endpunkten (eigene Prüfung, siehe unten).
 
 | Endpunkt | Aufgabe |
 |---|---|
@@ -49,7 +51,8 @@ dem Kalender-Abo-Link und den Cron-Endpunkten (eigene Prüfung, siehe unten).
 | `chat` | Assistent; Vorschläge als JSON (`task`, `event`, `memory`, `person_note`), Datumsangaben aus einem mitgeschickten Kalender der nächsten 8 Tage; im Prompt außerdem Gedächtnis, Personen und Termine der nächsten 7 Tage (`_lib/knowledge.ts`, jeder Teil mit Zeitlimit, ein Fehler kostet nur diesen Teil) |
 | `extractFromNote` | Notiz → Aufgaben, Termine, Ideen |
 | `transcribe` | Sprachaufnahme → Text (Groq Whisper) |
-| `account` | `export` (alle Daten als JSON), `forget_learning`, `delete_all`, `ai_key_set` (eigenen KI-Schlüssel prüfen und speichern), `ai_key_delete`; `GET` liefert außerdem KI-Nutzung heute und Gratis-Kontingent |
+| `account` | `export` (alle Daten als JSON), `forget_learning`, `delete_all`, `ai_key_set` (eigenen KI-Schlüssel prüfen und speichern), `ai_key_delete`, `capture_token_create` / `capture_token_delete` (Merken-Schlüssel); `GET` liefert außerdem KI-Nutzung heute, Gratis-Kontingent und ob der Kurzbefehl aktiv ist |
+| `capture` | Kurzbefehl „In DayFlow merken“: `POST` mit `Authorization: Bearer dfc_…` und `{ url, note }` → `users/{uid}/saved`, Antwort als Text für die iPhone-Mitteilung; höchstens 50 am Tag, keine KI |
 | `cron/plan-tomorrow` | plant abends den nächsten Tag für alle verbundenen Konten |
 | `cron/remind` | Push 15 min vor einem Block, abends bei offenen Aufgaben |
 
@@ -64,6 +67,7 @@ Wichtige Module in `api/_lib`:
 - `oauthState.ts`: signierter OAuth-State, an ein HttpOnly-Cookie des startenden Browsers gebunden
 - `llm.ts`: Groq als Standard, Anthropic optional; mit eigenem Schlüssel des Nutzers nur dieser, ohne Rückfall auf den App-Schlüssel
 - `aiKeys.ts`: eigene KI-Schlüssel (Groq/Anthropic), AES-256-GCM-verschlüsselt mit `AI_KEY_SECRET`, beim Speichern beim Anbieter geprüft ([ADR 0006](../adr/0006_own_ai_key.md))
+- `capture.ts`: Merken-Schlüssel (nur als SHA-256 gespeichert), Link bereinigen (Tracking-Teil von Instagram/TikTok/YouTube weg), Einträge speichern
 - `aiQuota.ts`: ein Zähler pro Nutzer und Tag für Chat, Notizen und Sprache; Gratis-Kontingent ohne eigenen Schlüssel, Obergrenzen pro Art, kleineres Limit bei unbestätigter E-Mail
 
 Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts`.
@@ -77,12 +81,14 @@ Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts
 | `users/{uid}/memories` | Nutzer (validiert, Text bis 300) | Gedächtnis: Fakten über dich |
 | `users/{uid}/people` | Nutzer (validiert, bis 50 Notizen) | Personen mit Beschreibung und Notizen |
 | `users/{uid}/time_log` | Nutzer lesen, Server schreiben | Erledigt-Zeiten fürs Lernen |
+| `users/{uid}/saved` | Nutzer (validiert: Text bis 300, Link bis 2000, Status) | Gemerkt |
 | `users/{uid}/sync/{name}` | Nutzer (nur `prefs`, `suggestions`, `reviews`, `onboarding`, `chat`; `{data: string, updated_at: int}`, bis 300 KB) | Geräte-Sync, siehe oben |
 | `users/{uid}` (Dokument selbst) | Nutzer lesen | wird nicht genutzt |
 | `calendar_connections/{uid}` | nur Server | Einstellungen, Google-Token, Abo-Token, Rückgängig-Stand |
 | `dayflow_blocks/{uid}/items` | nur Server | Blöcke im lokalen Modus |
 | `push_subscriptions/{uid}/devices`, `push_state/{uid}` | nur Server | Push-Abos, schon gesendete Erinnerungen |
 | `ai_usage/{uid}_{datum}` | nur Server | KI-Zähler pro Tag |
+| `capture_tokens/{sha256}` | nur Server | Merken-Schlüssel: Nutzer, erstellt, zuletzt benutzt |
 | `ai_keys/{uid}` | nur Server | eigener KI-Schlüssel, verschlüsselt; dazu Anbieter und letzte 4 Zeichen |
 | `config/vapid` | nur Server | Push-Schlüssel |
 

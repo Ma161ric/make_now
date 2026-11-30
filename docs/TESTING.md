@@ -6,7 +6,7 @@
 
 | Schritt | Befehl | Was geprüft wird |
 |---|---|---|
-| Server-Tests | `npm run test:server` | Planer, Zeitleiste, Verschieben, Rückgängig, späte kurze Aufgaben, Sport-Ideen, Kalender-Links (Parsen, Wiederholungen, gesperrte Adressen), Web Push (RFC-Testvektor), GitHub-OIDC, OAuth-State, Lernen, wiederkehrende Aufgaben, Datumsangaben für den Assistenten, eigene KI-Schlüssel (Verschlüsselung, Kontingent, kein Rückfall auf den App-Schlüssel) |
+| Server-Tests | `npm run test:server` | Planer, Zeitleiste, Verschieben, Rückgängig, späte kurze Aufgaben, Sport-Ideen, Kalender-Links (Parsen, Wiederholungen, gesperrte Adressen), Web Push (RFC-Testvektor), GitHub-OIDC, OAuth-State, Lernen, wiederkehrende Aufgaben, Datumsangaben für den Assistenten, eigene KI-Schlüssel (Verschlüsselung, Kontingent, kein Rückfall auf den App-Schlüssel), Merken per Kurzbefehl (Links bereinigen, Schlüssel, Endpunkt) |
 | Typprüfung | `npm run typecheck` | `packages/core` und `apps/web` |
 | Unit-Tests | `npm run test:once` | Vitest in `packages/core/test` und `apps/web/src/test` |
 | Build | `npm run build` | die App baut |
@@ -42,4 +42,5 @@ am besten in der App vom Home-Bildschirm:
 - [ ] Heute: Block antippen, verschieben, abhaken, Rückgängig
 - [ ] Erinnerung kommt kurz vor einem Block
 - [ ] Nach einem Deploy: App aus dem Hintergrund holen, neue Version ist da
+- [ ] Kurzbefehl: in Instagram ein Reel teilen → „In DayFlow merken“ → Satz eingeben → Mitteilung „Gemerkt: …“, Eintrag unter Aufgaben → Gemerkt
 - [ ] Zwei Geräte: Stunden pro Tag am einen ändern, nach ein paar Sekunden am anderen sichtbar; Vorschlag am einen verwerfen, am anderen weg

@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Each user reads and writes only their own data. Everything not listed here is
 // denied, including the server-only collections (calendar_connections with the
-// Google tokens, dayflow_blocks, ai_usage, ai_keys with the users' own AI keys, time_log writes).
+// Google tokens, dayflow_blocks, ai_usage, ai_keys with the users' own AI keys, capture_tokens, time_log writes).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -69,6 +69,17 @@ service cloud.firestore {
           && request.resource.data.name.size() <= 80
           && (!('about' in request.resource.data) || (request.resource.data.about is string && request.resource.data.about.size() <= 200))
           && (!('notes' in request.resource.data) || (request.resource.data.notes is list && request.resource.data.notes.size() <= 50));
+      }
+
+      // Gemerkt: links and ideas to do later (from the Kurzbefehl via the server, or typed in the app)
+      match /saved/{itemId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && smallDoc()
+          && request.resource.data.note is string
+          && request.resource.data.note.size() > 0
+          && request.resource.data.note.size() <= 300
+          && (!('url' in request.resource.data) || (request.resource.data.url is string && request.resource.data.url.size() <= 2000))
+          && request.resource.data.status in ['open', 'done'];
       }
 
       // settings, open proposals, evening-review answers, onboarding flag and (opt-in) chat history,
