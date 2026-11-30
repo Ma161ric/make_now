@@ -21,6 +21,7 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 **Daten**
 - Firestore-Regeln: jedes Konto nur seine eigenen Daten; Aufgaben werden auf Felder und Längen geprüft;
   der Geräte-Sync nur unter festen Namen, mit festen Feldern und höchstens 300 KB pro Dokument;
+  Gemerkt nur mit festen Feldern und nur `http(s)`-Links (die App öffnet auch nur solche);
   Server-Sammlungen sind für Clients komplett gesperrt.
 - Den Chat-Verlauf speichert der Server nur, wenn der Nutzer „Chat auf allen Geräten“ einschaltet;
   Ausschalten löscht die Kopie im Konto.
@@ -81,5 +82,6 @@ Die Datenschutzerklärung nennt reCAPTCHA automatisch, sobald der Schlüssel ges
 
 - 17.11.2026: Sicherheits- und Qualitätsaudit (25 Befunde, alle wesentlichen behoben)
 - 18.11.2026: Nachaudit
+- 30.11.2026: Audit nach Geräte-Sync, eigenem KI-Schlüssel und Gemerkt (Abhängigkeiten, Server, Regeln, App, Codequalität)
 
 Die Berichte liegen als Dokumente beim Betreiber.

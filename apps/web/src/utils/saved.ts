@@ -39,6 +39,9 @@ async function fs() {
 
 const byNewest = (a: SavedItem, b: SavedItem) => b.created_at.localeCompare(a.created_at);
 
+/** Only http(s) links are ever opened (never javascript: or data:, even from old or hand-edited entries) */
+export const safeHref = (url?: string) => (url && /^https?:\/\//i.test(url) ? url : undefined);
+
 export async function listSaved(uid: string): Promise<SavedItem[]> {
   const { db, collection, getDocs } = await fs();
   const snap = await getDocs(collection(db, `users/${uid}/saved`));
@@ -49,7 +52,7 @@ export async function listSaved(uid: string): Promise<SavedItem[]> {
     list.push({
       id: d.id,
       note: x.note,
-      url: typeof x.url === 'string' ? x.url : undefined,
+      url: typeof x.url === 'string' ? safeHref(x.url) : undefined,
       source: x.source,
       status: x.status === 'done' ? 'done' : 'open',
       via: x.via === 'shortcut' ? 'shortcut' : 'app',

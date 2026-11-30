@@ -74,12 +74,18 @@ service cloud.firestore {
       // Gemerkt: links and ideas to do later (from the Kurzbefehl via the server, or typed in the app)
       match /saved/{itemId} {
         allow read, delete: if isOwner(userId);
-        allow create, update: if isOwner(userId) && smallDoc()
+        allow create, update: if isOwner(userId)
+          && request.resource.data.keys().hasOnly(['note', 'url', 'source', 'status', 'via', 'created_at', 'task_id'])
           && request.resource.data.note is string
           && request.resource.data.note.size() > 0
           && request.resource.data.note.size() <= 300
-          && (!('url' in request.resource.data) || (request.resource.data.url is string && request.resource.data.url.size() <= 2000))
-          && request.resource.data.status in ['open', 'done'];
+          && (!('url' in request.resource.data) || (request.resource.data.url is string && request.resource.data.url.size() <= 2000
+              && request.resource.data.url.matches('https?://.+')))
+          && (!('source' in request.resource.data) || request.resource.data.source in ['instagram', 'tiktok', 'youtube', 'pinterest', 'web'])
+          && request.resource.data.status in ['open', 'done']
+          && request.resource.data.via in ['shortcut', 'app']
+          && request.resource.data.created_at is string && request.resource.data.created_at.size() <= 40
+          && (!('task_id' in request.resource.data) || (request.resource.data.task_id is string && request.resource.data.task_id.size() <= 64));
       }
 
       // settings, open proposals, evening-review answers, onboarding flag and (opt-in) chat history,
