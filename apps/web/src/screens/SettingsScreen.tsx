@@ -94,6 +94,28 @@ function learningText(l: { factor: number; active: boolean; days_needed: number 
 type CaptureInfo = { created_at: string; last_used_at: string | null };
 const shortDate = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
+/** Names in the Shortcuts app, in the language the phone runs in (the guide itself stays German) */
+const SHORTCUT_LABELS = {
+  de: {
+    en: false, app: 'Kurzbefehle', shareSheet: 'Im Share-Sheet anzeigen', receives: '„Empfängt … Eingabe aus Share-Sheet“',
+    urls: 'URLs', text: 'Text', askInput: 'Nach Eingabe fragen', getUrl: 'Inhalte von URL abrufen', showMore: '„Mehr anzeigen“',
+    method: 'Methode', headers: 'Header', key: 'Schlüssel', value: 'Wert', body: 'Anforderungstext',
+    shortcutInput: 'Kurzbefehleingabe', providedInput: 'Angegebene Eingabe', notify: 'Mitteilung anzeigen',
+    contents: 'Inhalte der URL', share: 'Teilen', editActions: 'Aktionen bearbeiten',
+  },
+  en: {
+    en: true, app: 'Shortcuts', shareSheet: 'Show in Share Sheet', receives: '“Receive … input from Share Sheet”',
+    urls: 'URLs', text: 'Text', askInput: 'Ask for Input', getUrl: 'Get Contents of URL', showMore: '„Show More“',
+    method: 'Method', headers: 'Headers', key: 'Key', value: 'Value', body: 'Request Body',
+    shortcutInput: 'Shortcut Input', providedInput: 'Provided Input', notify: 'Show Notification',
+    contents: 'Contents of URL', share: 'Share', editActions: 'Edit Actions',
+  },
+} as const;
+const shortcutLabels = () => {
+  const lang = (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || 'de';
+  return lang.toLowerCase().startsWith('de') ? SHORTCUT_LABELS.de : SHORTCUT_LABELS.en;
+};
+
 /** Kurzbefehl "In DayFlow merken": a personal key so the iPhone share sheet can save to Gemerkt */
 const CaptureSettings: React.FC = () => {
   const [info, setInfo] = useState<CaptureInfo | null | undefined>(undefined);
@@ -102,6 +124,7 @@ const CaptureSettings: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const endpoint = `${API_BASE.startsWith('http') ? API_BASE : window.location.origin + API_BASE}/capture`;
+  const L = shortcutLabels();
 
   useEffect(() => {
     account<{ capture?: CaptureInfo | null }>()
@@ -184,21 +207,22 @@ const CaptureSettings: React.FC = () => {
       {info && (
         <details className={styles.step}>
           <summary className={styles.stepHead}>Kurzbefehl einrichten (einmal, ca. 3 Minuten)</summary>
+          <p className={styles.hint}>Die Namen in Fett stehen so in der Kurzbefehle-App{L.en ? ' (iPhone auf Englisch)' : ''}.</p>
           <ol className={styles.hint}>
-            <li>Auf dem iPhone die App <strong>Kurzbefehle</strong> öffnen, unten <strong>+</strong>, oben als Namen „In DayFlow merken“.</li>
-            <li>Unten auf <strong>ⓘ</strong> (Details) → <strong>Im Share-Sheet anzeigen</strong> einschalten. Bei „Empfängt“ nur <strong>URLs</strong> und <strong>Text</strong> anhaken.</li>
-            <li>Aktion <strong>Nach Eingabe fragen</strong> hinzufügen, Frage: „Was willst du daraus machen?“. Antworten kannst du später auch per Diktat (Mikrofon auf der Tastatur).</li>
+            <li>Auf dem iPhone die App <strong>{L.app}</strong> öffnen, oben rechts <strong>+</strong>, oben als Namen „In DayFlow merken“.</li>
+            <li>Unten auf <strong>ⓘ</strong> (Details) → <strong>{L.shareSheet}</strong> einschalten. Im Block oben ({L.receives}) nur <strong>{L.urls}</strong> und <strong>{L.text}</strong> angehakt lassen.</li>
+            <li>Aktion <strong>{L.askInput}</strong> hinzufügen, Frage: „Was willst du daraus machen?“. Antworten kannst du später auch per Diktat (Mikrofon auf der Tastatur).</li>
             <li>
-              Aktion <strong>Inhalte von URL abrufen</strong> hinzufügen. URL:
+              Aktion <strong>{L.getUrl}</strong> hinzufügen. URL:
               <div className={styles.stepActions}>
                 <code style={{ overflowWrap: 'anywhere' }}>{endpoint}</code>
                 <button className={styles.ghost} onClick={() => copy('url', endpoint)}>{copied === 'url' ? 'Kopiert' : 'Kopieren'}</button>
               </div>
-              Auf „Mehr anzeigen“: Methode <strong>POST</strong>; Header: Schlüssel <code>Authorization</code>, Wert <code>Bearer </code> und direkt dahinter dein Merken-Schlüssel;
-              Anforderungstext <strong>JSON</strong> mit zwei Feldern (Text): <code>url</code> = <em>Kurzbefehleingabe</em> und <code>note</code> = <em>Angegebene Eingabe</em>.
+              Auf <strong>{L.showMore}</strong>: {L.method} <strong>POST</strong>; {L.headers}: {L.key} <code>Authorization</code>, {L.value} <code>Bearer </code> (mit Leerzeichen) und direkt dahinter dein Merken-Schlüssel;
+              {' '}{L.body} <strong>JSON</strong> mit zwei Feldern ({L.text}): <code>url</code> = <em>{L.shortcutInput}</em> und <code>note</code> = <em>{L.providedInput}</em>.
             </li>
-            <li>Aktion <strong>Mitteilung anzeigen</strong> mit <em>Inhalte der URL</em>, dann siehst du „Gemerkt: …“.</li>
-            <li>Testen: in Instagram bei einem Reel <strong>Teilen</strong> → ganz unten <strong>In DayFlow merken</strong>.</li>
+            <li>Aktion <strong>{L.notify}</strong> mit <em>{L.contents}</em>, dann siehst du „Gemerkt: …“.</li>
+            <li>Testen: in Instagram bei einem Reel <strong>{L.share}</strong> → in der unteren Reihe <strong>In DayFlow merken</strong> (sonst über <strong>{L.editActions}</strong> hinzufügen).</li>
           </ol>
           <p className={styles.hint}>Schlüssel verloren? Oben ausschalten und neu einrichten, dann im Kurzbefehl den neuen eintragen.</p>
         </details>
