@@ -13,6 +13,7 @@ import { IconCheck } from '../components/Icons';
 import { durationLabel } from '../utils/suggestions';
 import { readCache, writeCache } from '../utils/viewCache';
 import { uuid } from '../utils';
+import { Link } from 'react-router-dom';
 import styles from './AufgabenScreen.module.css';
 
 const OPEN = new Set(['open', 'scheduled', 'in_progress']);
@@ -250,9 +251,14 @@ export const AufgabenScreen: React.FC = () => {
     <div className={styles.page}>
       <div className={styles.headerRow}>
         <h1 className={styles.h1}>Aufgaben</h1>
-        <button className="button" onClick={() => setAdding((a) => !a)} aria-expanded={adding}>
-          + Neue Aufgabe
-        </button>
+        <div className={styles.headerActions}>
+          <Link to="/gemerkt" className="button secondary" title="Was du dir für irgendwann gemerkt hast, z. B. aus Instagram">
+            Gemerkt
+          </Link>
+          <button className="button" onClick={() => setAdding((a) => !a)} aria-expanded={adding}>
+            + Neue Aufgabe
+          </button>
+        </div>
       </div>
 
       {adding && (

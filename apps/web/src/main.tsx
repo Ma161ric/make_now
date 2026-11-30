@@ -5,6 +5,7 @@ import App from './App';
 import { AufgabenScreen } from './screens/AufgabenScreen';
 import { AssistentScreen } from './screens/AssistentScreen';
 import { WissenScreen } from './screens/WissenScreen';
+import { GemerktScreen } from './screens/GemerktScreen';
 import { HeuteScreen } from './screens/HeuteScreen';
 import { WocheScreen } from './screens/WocheScreen';
 import { LoginScreen } from './screens/LoginScreen';
@@ -50,6 +51,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                 <Route path="tasks" element={<ProtectedRoute><OnboardingGuard><AufgabenScreen /></OnboardingGuard></ProtectedRoute>} />
                 <Route path="chat" element={<Navigate to="/" replace />} />
                 <Route path="wissen" element={<ProtectedRoute><OnboardingGuard><WissenScreen /></OnboardingGuard></ProtectedRoute>} />
+                <Route path="gemerkt" element={<ProtectedRoute><OnboardingGuard><GemerktScreen /></OnboardingGuard></ProtectedRoute>} />
                 <Route path="settings" element={<ProtectedRoute><OnboardingGuard><SettingsScreen /></OnboardingGuard></ProtectedRoute>} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />

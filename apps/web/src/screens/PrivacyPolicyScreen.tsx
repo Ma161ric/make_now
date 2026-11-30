@@ -67,6 +67,14 @@ export const PrivacyPolicyScreen: React.FC = () => {
             Ort) mit, damit der Assistent sie berücksichtigen kann. Pro Tag wird gezählt, wie oft du die KI nutzt, um
             Missbrauch und Kosten zu begrenzen.
           </p>
+          <h3>Gemerkt</h3>
+          <p>
+            Was du dir für später merkst (in der App oder per Kurzbefehl aus dem Teilen-Menü deines iPhones), speichert
+            DayFlow in deinem Konto: deinen Satz dazu und, falls vorhanden, den Link (z. B. zu einem Instagram-Beitrag), ohne
+            die Kennung, mit der Instagram oder TikTok das Teilen verfolgen. DayFlow ruft den Link nicht ab, lädt keine
+            Bilder oder Videos und schickt nichts davon an eine KI. Für den Kurzbefehl erzeugst du in den Einstellungen einen
+            persönlichen Schlüssel; DayFlow speichert davon nur eine Prüfsumme und wann er zuletzt benutzt wurde.
+          </p>
           <h3>Eigener KI-Schlüssel</h3>
           <p>
             Trägst du in den Einstellungen einen eigenen Schlüssel von Groq oder Anthropic ein, prüft DayFlow ihn einmal
@@ -192,6 +200,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
             <li>Push-Adressen: bis du Erinnerungen ausschaltest, dich abmeldest oder das Konto löschst.</li>
             <li>Tageszähler für die KI-Nutzung (nur Anzahl und Datum): bis du das Konto löschst.</li>
             <li>Eigener KI-Schlüssel (verschlüsselt): bis du ihn entfernst oder das Konto löschst.</li>
+            <li>Gemerkte Links und Ideen: bis du sie löschst oder das Konto löschst. Der Merken-Schlüssel: bis du ihn ausschaltest, einen neuen erzeugst oder das Konto löschst.</li>
             <li>Chat-Verlauf und Zwischenspeicher: auf deinem Gerät, bis du dich abmeldest oder den Verlauf löschst. Mit „Chat auf allen Geräten“ zusätzlich die letzten 60 Nachrichten im Konto, bis du es ausschaltest, den Verlauf löschst oder das Konto löschst.</li>
             <li>Die Inhalte, die an die KI gehen: DayFlow speichert darüber hinaus nichts davon; für die Anbieter gelten deren Fristen.</li>
             <li>Server-Protokolle: nach den Fristen des Hosters, in der Regel wenige Tage.</li>

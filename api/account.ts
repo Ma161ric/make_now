@@ -7,6 +7,8 @@
  *   POST /api/account { action: 'export' }           everything stored about you, as JSON (DSGVO Art. 15/20)
  *   POST /api/account { action: 'ai_key_set', provider: 'groq'|'anthropic', key }  own AI key (tested, stored encrypted)
  *   POST /api/account { action: 'ai_key_delete' }    remove the own AI key
+ *   POST /api/account { action: 'capture_token_create' }  new Merken-Schlüssel for the Kurzbefehl (shown once)
+ *   POST /api/account { action: 'capture_token_delete' }  turn the Kurzbefehl off
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { db, adminAuth, requireUser, HttpError } from './_lib/firebaseAdmin.js';
@@ -15,6 +17,7 @@ import * as google from './_lib/google.js';
 import { loadLearning } from './_lib/learning.js';
 import { normalizeKey, testKey, saveUserKey, deleteUserKey, userKeyInfo } from './_lib/aiKeys.js';
 import { aiUsageToday } from './_lib/aiQuota.js';
+import { createCaptureToken, deleteCaptureTokens, captureTokenInfo } from './_lib/capture.js';
 
 async function deleteCollection(path: string): Promise<number> {
   const col = db().collection(path);
@@ -80,6 +83,8 @@ async function exportEverything(uid: string) {
     ai_usage_per_day: usage.docs.map((d) => plain(d.data())),
     // which own AI key is stored; the key itself stays out of the file
     own_ai_key: await userKeyInfo(uid),
+    // whether the Kurzbefehl can save things (the key itself is only stored as a hash)
+    capture_link: await captureTokenInfo(uid),
   };
 }
 
@@ -103,6 +108,7 @@ async function deleteEverything(uid: string): Promise<void> {
   await firestore.recursiveDelete(firestore.doc(`push_subscriptions/${uid}`));
   await firestore.doc(`push_state/${uid}`).delete().catch(() => {});
   await deleteUserKey(uid);
+  await deleteCaptureTokens(uid);
   // AI usage counters: ids are `${uid}_${date}`
   const usage = await firestore.collection('ai_usage').where(FieldPath.documentId(), '>=', `${uid}_`).where(FieldPath.documentId(), '<', `${uid}_~`).get();
   await Promise.all(usage.docs.map((d) => d.ref.delete()));
@@ -114,13 +120,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const uid = await requireUser(req);
     if (req.method === 'GET') {
-      const [learned, learning, aiKey, aiUsage] = await Promise.all([
+      const [learned, learning, aiKey, aiUsage, capture] = await Promise.all([
         db().collection(`users/${uid}/time_log`).count().get(),
         loadLearning(uid),
         userKeyInfo(uid),
         aiUsageToday(uid),
+        captureTokenInfo(uid),
       ]);
-      return res.status(200).json({ learned_entries: learned.data().count, learning, ai: { own_key: aiKey, ...aiUsage } });
+      return res.status(200).json({ learned_entries: learned.data().count, learning, ai: { own_key: aiKey, ...aiUsage }, capture });
     }
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
     const action = req.body?.action;
@@ -136,6 +143,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (action === 'ai_key_delete') {
       await deleteUserKey(uid);
       return res.status(200).json({ own_key: null });
+    }
+    if (action === 'capture_token_create') {
+      return res.status(200).json(await createCaptureToken(uid));
+    }
+    if (action === 'capture_token_delete') {
+      await deleteCaptureTokens(uid);
+      return res.status(200).json({ deleted: true });
     }
     if (action === 'export') {
       res.setHeader('Content-Disposition', 'attachment; filename="dayflow-daten.json"');
