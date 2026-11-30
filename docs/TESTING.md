@@ -13,6 +13,10 @@
 
 Vercel baut zusätzlich eine Vorschau für jeden PR.
 
+Die Server-Tests ersetzen `firebase-admin` durch eine Nachbildung. Ein PR, der Server-Pakete hebt
+(`firebase-admin`, Node-Version), wird deshalb erst gemergt, nachdem die Vercel-Vorschau einmal echt
+benutzt wurde (z. B. `/api/health` und „Heute“ öffnen); sonst fällt ein Ladefehler erst in der Produktion auf.
+
 ## Server-Tests
 
 Liegen in `tests/server/*.test.ts` und importieren den TypeScript-Code direkt. Sie brauchen

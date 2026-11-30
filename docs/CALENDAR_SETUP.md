@@ -56,7 +56,8 @@ Die JSON-Datei kommt (einzeilig) in `FIREBASE_SERVICE_ACCOUNT`.
 | `FREE_AI_DAILY_LIMIT` | optional, Gratis-KI-Anfragen pro Nutzer und Tag ohne eigenen Schlüssel (Standard 20) |
 
 Danach neu deployen. Die Node-Version steht in `package.json` (`engines.node: "22.x"`) und hat Vorrang vor der
-Einstellung in Vercel; `firebase-admin` 14 läuft erst ab Node 22. In der App: **Einstellungen → Kalender → Mit Google verbinden**.
+Einstellung in Vercel. `firebase-admin` bleibt vorerst bei Version 13: Version 14 bricht die Vercel-Funktionen
+(`ERR_REQUIRE_ESM`, alle Endpunkte 500), Dependabot schlägt sie deshalb nicht vor. In der App: **Einstellungen → Kalender → Mit Google verbinden**.
 
 ### Lokal testen
 `vercel dev` statt `npm run dev`, damit die `/api`-Funktionen laufen; dafür eine
