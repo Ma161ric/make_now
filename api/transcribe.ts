@@ -11,7 +11,7 @@
  *
  * Env: GROQ_API_KEY, GROQ_STT_MODEL (optional, default whisper-large-v3-turbo)
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
 import { loadUserKey } from './_lib/aiKeys.js';
 import { countAiRequest } from './_lib/aiQuota.js';

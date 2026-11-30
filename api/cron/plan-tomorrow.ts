@@ -2,7 +2,7 @@
  * Nightly Vercel cron: plans tomorrow for every connected user.
  * Vercel sends `Authorization: Bearer $CRON_SECRET`.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from '../_lib/vercel.js';
 import { db } from '../_lib/firebaseAdmin.js';
 import { planForUser } from '../_lib/planner.js';
 

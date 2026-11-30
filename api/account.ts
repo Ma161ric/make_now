@@ -10,7 +10,7 @@
  *   POST /api/account { action: 'capture_token_create' }  new Merken-Schlüssel for the Kurzbefehl (shown once)
  *   POST /api/account { action: 'capture_token_delete' }  turn the Kurzbefehl off
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { db, adminAuth, requireUser, HttpError } from './_lib/firebaseAdmin.js';
 import { FieldPath } from 'firebase-admin/firestore';
 import * as google from './_lib/google.js';

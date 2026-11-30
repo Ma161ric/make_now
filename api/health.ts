@@ -5,7 +5,7 @@
  * Checks that call other services only use free endpoints (model lists,
  * a Firestore read), so opening this page costs nothing.
  */
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { timingSafeEqual } from 'node:crypto';
 import { db } from './_lib/firebaseAdmin.js';
 
