@@ -55,7 +55,8 @@ Die JSON-Datei kommt (einzeilig) in `FIREBASE_SERVICE_ACCOUNT`.
 | `AI_KEY_SECRET` | `openssl rand -hex 32`; verschlüsselt die eigenen KI-Schlüssel der Nutzer. Nicht mehr ändern: sonst müssen alle ihren Schlüssel neu eintragen |
 | `FREE_AI_DAILY_LIMIT` | optional, Gratis-KI-Anfragen pro Nutzer und Tag ohne eigenen Schlüssel (Standard 20) |
 
-Danach neu deployen. In der App: **Einstellungen → Kalender → Mit Google verbinden**.
+Danach neu deployen. Die Node-Version steht in `package.json` (`engines.node: "22.x"`) und hat Vorrang vor der
+Einstellung in Vercel; `firebase-admin` 14 läuft erst ab Node 22. In der App: **Einstellungen → Kalender → Mit Google verbinden**.
 
 ### Lokal testen
 `vercel dev` statt `npm run dev`, damit die `/api`-Funktionen laufen; dafür eine
