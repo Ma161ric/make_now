@@ -19,7 +19,8 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 - Passwörter: mindestens 12 Zeichen (Firebase-Richtlinie erzwungen). Unbestätigte E-Mail: nur 15 KI-Anfragen am Tag.
 
 **Daten**
-- Firestore-Regeln: jedes Konto nur seine eigenen Daten; Aufgaben werden auf Felder und Längen geprüft;
+- Firestore-Regeln: jedes Konto nur seine eigenen Daten; Aufgaben, Gedächtnis, Personen und Gemerkt nur mit festen
+  Feldern und Längengrenzen (keine beliebig großen Dokumente); Altsammlungen früher Versionen sind schreibgeschützt;
   der Geräte-Sync nur unter festen Namen, mit festen Feldern und höchstens 300 KB pro Dokument;
   Gemerkt nur mit festen Feldern und nur `http(s)`-Links (die App öffnet auch nur solche);
   Server-Sammlungen sind für Clients komplett gesperrt.

@@ -76,10 +76,10 @@ Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts
 
 | Pfad | Wer darf | Inhalt |
 |---|---|---|
-| `users/{uid}/items` | Nutzer (validiert) | Aufgaben |
-| `users/{uid}/inbox_notes`, `extractions`, `day_plans`, `daily_reviews` | Nutzer | Notizen und Pläne |
-| `users/{uid}/memories` | Nutzer (validiert, Text bis 300) | Gedächtnis: Fakten über dich |
-| `users/{uid}/people` | Nutzer (validiert, bis 50 Notizen) | Personen mit Beschreibung und Notizen |
+| `users/{uid}/items` | Nutzer (feste Felder, Längen; ältere Zusatzfelder bleiben, dürfen aber nicht neu dazukommen) | Aufgaben |
+| `users/{uid}/inbox_notes`, `extractions`, `day_plans`, `daily_reviews` | Nutzer lesen und löschen, niemand schreibt | Altdaten früher App-Versionen |
+| `users/{uid}/memories` | Nutzer (feste Felder, Text bis 300) | Gedächtnis: Fakten über dich |
+| `users/{uid}/people` | Nutzer (feste Felder, bis 50 Notizen) | Personen mit Beschreibung und Notizen |
 | `users/{uid}/time_log` | Nutzer lesen, Server schreiben | Erledigt-Zeiten fürs Lernen |
 | `users/{uid}/saved` | Nutzer (validiert: Text bis 300, Link bis 2000, Status) | Gemerkt |
 | `users/{uid}/sync/{name}` | Nutzer (nur `prefs`, `suggestions`, `reviews`, `onboarding`, `chat`; `{data: string, updated_at: int}`, bis 300 KB) | Geräte-Sync, siehe oben |
