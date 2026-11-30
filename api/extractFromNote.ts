@@ -8,6 +8,7 @@ import { validateExtraction } from '../packages/core/src/validation.js';
 
 
 export default async (req: VercelRequest, res: VercelResponse) => {
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
@@ -110,9 +111,8 @@ Task: "${item.title}"${item.description ? ` (${item.description})` : ''}`,
     return res.status(200).json(output);
   } catch (error: any) {
     if (error instanceof UserKeyError) return res.status(error.status).json({ error: error.message });
+    // details only in the log: provider errors can contain internal information
     console.error('Extraction error:', error);
-    return res.status(500).json({
-      error: error.message || 'Failed to extract items from note',
-    });
+    return res.status(502).json({ error: 'Die KI konnte die Notiz gerade nicht auswerten. Versuch es gleich nochmal.' });
   }
 };

@@ -50,6 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       'APP_URL',
       'OAUTH_STATE_SECRET',
       'CRON_SECRET',
+      'AI_KEY_SECRET',
     ].map((n) => [n, has(n) ? 'ok' : 'missing'])
   );
 
@@ -75,6 +76,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (redirect && !redirect.endsWith('/api/calendar/callback')) hints.push('GOOGLE_REDIRECT_URI muss auf /api/calendar/callback enden');
   if (appUrl.endsWith('/')) hints.push('APP_URL ohne Schrägstrich am Ende angeben');
   if (redirect && appUrl && !redirect.startsWith(appUrl)) hints.push('GOOGLE_REDIRECT_URI und APP_URL zeigen auf verschiedene Domains');
+  if (has('AI_KEY_SECRET') && (process.env.AI_KEY_SECRET || '').length < 32) hints.push('AI_KEY_SECRET ist zu kurz (mindestens 32 Zeichen), eigene KI-Schlüssel lassen sich so nicht speichern');
 
   if (!owner) {
     const ok = firebase === 'ok' && (groq === 'ok' || claude === 'ok');
