@@ -52,6 +52,8 @@ Die JSON-Datei kommt (einzeilig) in `FIREBASE_SERVICE_ACCOUNT`.
 | `APP_URL` | `https://<deine-app>.vercel.app` |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON aus Schritt 2 |
 | `OAUTH_STATE_SECRET`, `CRON_SECRET` | je `openssl rand -hex 32` |
+| `AI_KEY_SECRET` | `openssl rand -hex 32`; verschlüsselt die eigenen KI-Schlüssel der Nutzer. Nicht mehr ändern: sonst müssen alle ihren Schlüssel neu eintragen |
+| `FREE_AI_DAILY_LIMIT` | optional, Gratis-KI-Anfragen pro Nutzer und Tag ohne eigenen Schlüssel (Standard 20) |
 
 Danach neu deployen. In der App: **Einstellungen → Kalender → Mit Google verbinden**.
 

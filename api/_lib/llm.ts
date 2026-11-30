@@ -6,9 +6,20 @@
  * - If Claude fails (outage, rate limit, timeout, no key), the same request
  *   goes to Groq (free tier).
  *
+ * - With the user's own key (see aiKeys.ts) only that key is used, with no fallback to the
+ *   app's keys: a broken or exhausted own key must not quietly spend the app's budget.
+ *
  * Env: ANTHROPIC_API_KEY, ANTHROPIC_MODEL (optional),
  *      GROQ_API_KEY, GROQ_MODEL (optional)
  */
+import type { UserKey } from './aiKeys.js';
+
+/** The user's own key failed; the message is meant for the user. */
+export class UserKeyError extends Error {
+  constructor(message: string, readonly status = 502) {
+    super(message);
+  }
+}
 
 export interface LlmMessage {
   role: 'user' | 'assistant';
@@ -42,8 +53,7 @@ async function withTimeout<T>(fn: (signal: AbortSignal) => Promise<T>): Promise<
   }
 }
 
-async function callClaude(req: LlmRequest): Promise<LlmResult> {
-  const key = process.env.ANTHROPIC_API_KEY;
+async function callClaude(req: LlmRequest, key = process.env.ANTHROPIC_API_KEY): Promise<LlmResult> {
   if (!key) throw new Error('ANTHROPIC_API_KEY not set');
   const model = CLAUDE_MODEL();
   const json = await withTimeout(async (signal) => {
@@ -64,7 +74,7 @@ async function callClaude(req: LlmRequest): Promise<LlmResult> {
       }),
     });
     const body = (await res.json().catch(() => ({}))) as any;
-    if (!res.ok) throw new Error(`Claude ${res.status}: ${body?.error?.message || 'request failed'}`);
+    if (!res.ok) throw Object.assign(new Error(`Claude ${res.status}: ${body?.error?.message || 'request failed'}`), { status: res.status });
     return body;
   });
   const text = (json.content || [])
@@ -75,8 +85,7 @@ async function callClaude(req: LlmRequest): Promise<LlmResult> {
   return { text, provider: 'claude', model };
 }
 
-async function callGroq(req: LlmRequest): Promise<LlmResult> {
-  const key = process.env.GROQ_API_KEY;
+async function callGroq(req: LlmRequest, key = process.env.GROQ_API_KEY): Promise<LlmResult> {
   if (!key) throw new Error('GROQ_API_KEY not set');
   const model = GROQ_MODEL();
   const reasoning = model.includes('gpt-oss');
@@ -96,7 +105,7 @@ async function callGroq(req: LlmRequest): Promise<LlmResult> {
       }),
     });
     const body = (await res.json().catch(() => ({}))) as any;
-    if (!res.ok) throw new Error(`Groq ${res.status}: ${body?.error?.message || 'request failed'}`);
+    if (!res.ok) throw Object.assign(new Error(`Groq ${res.status}: ${body?.error?.message || 'request failed'}`), { status: res.status });
     return body;
   });
   const text = json.choices?.[0]?.message?.content;
@@ -104,7 +113,26 @@ async function callGroq(req: LlmRequest): Promise<LlmResult> {
   return { text, provider: 'groq', model };
 }
 
-export async function complete(req: LlmRequest, opts: { allowClaude: boolean }): Promise<LlmResult> {
+/** Readable message for a failed call with the user's own key */
+export function ownKeyProblem(provider: UserKey['provider'], status: number | undefined): string {
+  const name = provider === 'groq' ? 'Groq' : 'Anthropic';
+  if (status === 401 || status === 403) return `Dein ${name}-Schlüssel wird nicht mehr akzeptiert. Trag unter Einstellungen → KI einen neuen ein oder entferne ihn.`;
+  if (status === 429) return `Dein ${name}-Konto hat gerade sein Limit erreicht. Warte kurz oder schau in dein ${name}-Konto.`;
+  if (status === 402 || status === 400) return `${name} lehnt die Anfrage ab (Guthaben oder Einstellungen deines Kontos?). Schau in dein ${name}-Konto.`;
+  return `${name} ist gerade nicht erreichbar. Versuch es gleich nochmal.`;
+}
+
+export async function complete(req: LlmRequest, opts: { allowClaude: boolean; userKey?: UserKey | null }): Promise<LlmResult> {
+  if (opts.userKey) {
+    const { provider, key } = opts.userKey;
+    try {
+      return provider === 'anthropic' ? await callClaude(req, key) : await callGroq(req, key);
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      console.warn(`[llm] own ${provider} key failed:`, (e as Error).message);
+      throw new UserKeyError(ownKeyProblem(provider, status), status === 429 ? 429 : 502);
+    }
+  }
   if (opts.allowClaude && process.env.ANTHROPIC_API_KEY) {
     try {
       return await callClaude(req);
@@ -130,9 +158,9 @@ export function extractJson<T = any>(text: string): T | null {
 }
 
 /** Shorthand for single-prompt calls. */
-export function prompt(text: string, opts: { allowClaude: boolean; system?: string; maxTokens?: number; temperature?: number }) {
+export function prompt(text: string, opts: { allowClaude: boolean; userKey?: UserKey | null; system?: string; maxTokens?: number; temperature?: number }) {
   return complete(
     { system: opts.system, messages: [{ role: 'user', content: text }], maxTokens: opts.maxTokens, temperature: opts.temperature },
-    { allowClaude: opts.allowClaude }
+    { allowClaude: opts.allowClaude, userKey: opts.userKey }
   );
 }

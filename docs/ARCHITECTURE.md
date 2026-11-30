@@ -49,7 +49,7 @@ dem Kalender-Abo-Link und den Cron-Endpunkten (eigene Prüfung, siehe unten).
 | `chat` | Assistent; Vorschläge als JSON (`task`, `event`, `memory`, `person_note`), Datumsangaben aus einem mitgeschickten Kalender der nächsten 8 Tage; im Prompt außerdem Gedächtnis, Personen und Termine der nächsten 7 Tage (`_lib/knowledge.ts`, jeder Teil mit Zeitlimit, ein Fehler kostet nur diesen Teil) |
 | `extractFromNote` | Notiz → Aufgaben, Termine, Ideen |
 | `transcribe` | Sprachaufnahme → Text (Groq Whisper) |
-| `account` | `export` (alle Daten als JSON), `forget_learning`, `delete_all` |
+| `account` | `export` (alle Daten als JSON), `forget_learning`, `delete_all`, `ai_key_set` (eigenen KI-Schlüssel prüfen und speichern), `ai_key_delete`; `GET` liefert außerdem KI-Nutzung heute und Gratis-Kontingent |
 | `cron/plan-tomorrow` | plant abends den nächsten Tag für alle verbundenen Konten |
 | `cron/remind` | Push 15 min vor einem Block, abends bei offenen Aufgaben |
 
@@ -62,7 +62,9 @@ Wichtige Module in `api/_lib`:
 - `webpush.ts`: Web Push nach RFC 8291 / VAPID ohne Fremdbibliothek; Schlüssel in `config/vapid`
 - `githubOidc.ts`: prüft das GitHub-Token des Erinnerungs-Workflows (Signatur, Repo, Branch, Workflow, Auslöser)
 - `oauthState.ts`: signierter OAuth-State, an ein HttpOnly-Cookie des startenden Browsers gebunden
-- `llm.ts`: Groq als Standard, Anthropic optional
+- `llm.ts`: Groq als Standard, Anthropic optional; mit eigenem Schlüssel des Nutzers nur dieser, ohne Rückfall auf den App-Schlüssel
+- `aiKeys.ts`: eigene KI-Schlüssel (Groq/Anthropic), AES-256-GCM-verschlüsselt mit `AI_KEY_SECRET`, beim Speichern beim Anbieter geprüft ([ADR 0006](../adr/0006_own_ai_key.md))
+- `aiQuota.ts`: ein Zähler pro Nutzer und Tag für Chat, Notizen und Sprache; Gratis-Kontingent ohne eigenen Schlüssel, Obergrenzen pro Art, kleineres Limit bei unbestätigter E-Mail
 
 Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts`.
 
@@ -81,6 +83,7 @@ Die eigentliche Lücken-Suche steckt in `packages/core/src/freeSlotScheduling.ts
 | `dayflow_blocks/{uid}/items` | nur Server | Blöcke im lokalen Modus |
 | `push_subscriptions/{uid}/devices`, `push_state/{uid}` | nur Server | Push-Abos, schon gesendete Erinnerungen |
 | `ai_usage/{uid}_{datum}` | nur Server | KI-Zähler pro Tag |
+| `ai_keys/{uid}` | nur Server | eigener KI-Schlüssel, verschlüsselt; dazu Anbieter und letzte 4 Zeichen |
 | `config/vapid` | nur Server | Push-Schlüssel |
 
 Alles, was nicht ausdrücklich erlaubt ist, verbietet `firestore.rules`.

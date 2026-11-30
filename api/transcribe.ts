@@ -6,13 +6,16 @@
  * Speech to text with Whisper on Groq. Works in every browser (Brave has no
  * working built-in speech recognition), audio never needs a Google service.
  *
+ * With the user's own Groq key, that key is used (no free quota). An own Anthropic key
+ * cannot transcribe, so voice then runs on the app key within the free quota.
+ *
  * Env: GROQ_API_KEY, GROQ_STT_MODEL (optional, default whisper-large-v3-turbo)
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { FieldValue } from 'firebase-admin/firestore';
-import { db, requireUserInfo, HttpError, UNVERIFIED_AI_LIMIT, unverifiedHint } from './_lib/firebaseAdmin.js';
-
-const DAILY_LIMIT = () => Number(process.env.TRANSCRIBE_DAILY_LIMIT || 60);
+import { requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
+import { loadUserKey } from './_lib/aiKeys.js';
+import { countAiRequest } from './_lib/aiQuota.js';
+import { ownKeyProblem } from './_lib/llm.js';
 const MAX_BYTES = 3_500_000; // stays under Vercel's 4.5 MB body limit after base64
 const ALLOWED = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-m4a'];
 
@@ -22,18 +25,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const { uid, verified } = await requireUserInfo(req);
-    const key = process.env.GROQ_API_KEY;
+    const userKey = await loadUserKey(uid);
+    const ownGroq = userKey?.provider === 'groq' ? userKey.key : null;
+    const key = ownGroq || process.env.GROQ_API_KEY;
     if (!key) throw new HttpError(500, 'Spracheingabe ist nicht eingerichtet');
 
     // Per-user daily limit (each recording costs AI quota), same counter doc as chat and notes
-    const date = new Date().toISOString().slice(0, 10);
-    const usage = db().doc(`ai_usage/${uid}_${date}`);
-    await usage.set({ uid, date, transcribe: FieldValue.increment(1) }, { merge: true });
-    const used = (await usage.get()).data() || {};
-    if ((used.transcribe ?? 0) > DAILY_LIMIT()) {
-      throw new HttpError(429, 'Tageslimit für Spracheingabe erreicht, morgen geht es weiter.');
-    }
-    if (!verified && (used.chat ?? 0) + (used.extract ?? 0) + (used.transcribe ?? 0) > UNVERIFIED_AI_LIMIT) throw new HttpError(429, unverifiedHint);
+    await countAiRequest(uid, 'transcribe', { verified, ownKey: !!ownGroq });
 
     const { audio, mime } = req.body || {};
     if (typeof audio !== 'string' || !audio) throw new HttpError(400, 'Keine Aufnahme erhalten');
@@ -59,7 +57,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
     const json = (await groq.json().catch(() => ({}))) as any;
     if (!groq.ok) {
-      console.error('[transcribe] Groq error', groq.status, json?.error?.message);
+      console.error('[transcribe] Groq error', groq.status, json?.error?.message, ownGroq ? '(own key)' : '');
+      if (ownGroq) throw new HttpError(groq.status === 429 ? 429 : 502, ownKeyProblem('groq', groq.status));
       throw new HttpError(502, 'Spracherkennung gerade nicht erreichbar');
     }
     return res.status(200).json({ text: String(json.text || '').trim() });

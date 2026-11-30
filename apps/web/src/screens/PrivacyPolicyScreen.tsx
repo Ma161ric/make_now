@@ -67,6 +67,13 @@ export const PrivacyPolicyScreen: React.FC = () => {
             Ort) mit, damit der Assistent sie berücksichtigen kann. Pro Tag wird gezählt, wie oft du die KI nutzt, um
             Missbrauch und Kosten zu begrenzen.
           </p>
+          <h3>Eigener KI-Schlüssel</h3>
+          <p>
+            Trägst du in den Einstellungen einen eigenen Schlüssel von Groq oder Anthropic ein, prüft DayFlow ihn einmal
+            beim Anbieter und speichert ihn verschlüsselt auf dem Server; angezeigt werden danach nur der Anbieter und die
+            letzten vier Zeichen. Deine KI-Anfragen laufen dann über dein eigenes Konto bei diesem Anbieter, und es gelten
+            dessen Bedingungen und Datenschutzbestimmungen. Du kannst den Schlüssel jederzeit entfernen.
+          </p>
           <p>
             Was die KI dabei erkennt (Vorschläge für Aufgaben, Termine, Notizen), speichert DayFlow in deinem Konto, zusammen
             mit dem Satz, aus dem der Vorschlag entstanden ist, damit du ihn auf jedem Gerät bestätigen oder verwerfen kannst.
@@ -184,6 +191,7 @@ export const PrivacyPolicyScreen: React.FC = () => {
             <li>Zugang zu Google Kalender: bis du ihn in den Einstellungen trennst oder das Konto löschst.</li>
             <li>Push-Adressen: bis du Erinnerungen ausschaltest, dich abmeldest oder das Konto löschst.</li>
             <li>Tageszähler für die KI-Nutzung (nur Anzahl und Datum): bis du das Konto löschst.</li>
+            <li>Eigener KI-Schlüssel (verschlüsselt): bis du ihn entfernst oder das Konto löschst.</li>
             <li>Chat-Verlauf und Zwischenspeicher: auf deinem Gerät, bis du dich abmeldest oder den Verlauf löschst. Mit „Chat auf allen Geräten“ zusätzlich die letzten 60 Nachrichten im Konto, bis du es ausschaltest, den Verlauf löschst oder das Konto löschst.</li>
             <li>Die Inhalte, die an die KI gehen: DayFlow speichert darüber hinaus nichts davon; für die Anbieter gelten deren Fristen.</li>
             <li>Server-Protokolle: nach den Fristen des Hosters, in der Regel wenige Tage.</li>
@@ -226,7 +234,8 @@ export const PrivacyPolicyScreen: React.FC = () => {
           <h2>8. Sicherheit</h2>
           <p>
             Alle Verbindungen sind verschlüsselt (HTTPS). Jedes Konto sieht nur seine eigenen Daten; das erzwingen die
-            Datenbank-Regeln und der Server. Zugangsschlüssel zu Google und zu den KI-Diensten liegen nur auf dem Server.
+            Datenbank-Regeln und der Server. Zugangsschlüssel zu Google und zu den KI-Diensten liegen nur auf dem Server;
+            eigene KI-Schlüssel zusätzlich verschlüsselt, mit einem Schlüssel, der nicht in der Datenbank liegt.
           </p>
         </section>
 

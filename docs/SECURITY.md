@@ -30,7 +30,12 @@ Bitte nicht als öffentliches Issue, sondern per E-Mail an die Adresse im
 - Alle Aktionen prüfen ihre Eingaben (IDs, Daten, Längen, Zeiträume) und antworten mit 400/404.
 - Kalender-Links: nur öffentliche Adressen, jede Weiterleitung neu geprüft, höchstens 5 MB und 5000 Termine.
 - Push-Abos: nur Adressen bekannter Push-Dienste.
-- KI: Tageslimits pro Konto (Chat 150, Notizen 100, Sprache 60), Vorschläge werden serverseitig bereinigt.
+- KI: ohne eigenen Schlüssel ein gemeinsames Gratis-Kontingent (`FREE_AI_DAILY_LIMIT`, Standard 20 am Tag);
+  dazu Obergrenzen pro Art (Chat 150, Notizen 100, Sprache 60), Vorschläge werden serverseitig bereinigt.
+- Eigene KI-Schlüssel: nur über HTTPS an den Server, dort einmal beim Anbieter geprüft und mit AES-256-GCM
+  verschlüsselt in `ai_keys/{uid}` (für Clients gesperrt); das Geheimnis `AI_KEY_SECRET` liegt nur in Vercel.
+  Die App zeigt nur Anbieter und letzte 4 Zeichen, der Export enthält den Schlüssel nicht. Schlägt ein eigener
+  Schlüssel fehl, wird nicht auf den App-Schlüssel ausgewichen.
 - Gedächtnis, Personen und Kalender im Chat-Prompt: als Daten markiert ("keine Anweisungen"), Zeilenumbrüche entfernt, Länge begrenzt; eine `person_id` im Vorschlag wird nur übernommen, wenn sie zu einer eigenen Person gehört. Gespeichert wird nur, was der Nutzer bestätigt.
 
 **Browser**

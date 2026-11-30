@@ -5,7 +5,7 @@
 - [x] google und apple kalender sync (Google direkt, Apple/iCloud über Kalender-Link)
 - [ ] drag and drop aufgaben sortierung (`@dnd-kit` ist installiert, wird aber nirgends benutzt)
 - [x] theming (dark mode, farben)
-- [ ] KI-Kosten: Nutzer bringen eigenen Schlüssel mit oder zahlen selbst
+- [x] KI-Kosten: Gratis-Kontingent + eigener Schlüssel (Abo evtl. später)
 - [ ] Fehler-Tracking (ErrorBoundary hat ein TODO)
 
 später:

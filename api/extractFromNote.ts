@@ -1,12 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { complete, prompt, extractJson } from './_lib/llm.js';
-import { FieldValue } from 'firebase-admin/firestore';
-import { db, requireUserInfo, HttpError, UNVERIFIED_AI_LIMIT, unverifiedHint } from './_lib/firebaseAdmin.js';
+import { complete, prompt, extractJson, UserKeyError } from './_lib/llm.js';
+import { requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
+import { loadUserKey } from './_lib/aiKeys.js';
+import { countAiRequest } from './_lib/aiQuota.js';
 import { toSchemaResponse, type FlatItem } from './_lib/extractionFormat.js';
 import { validateExtraction } from '../packages/core/src/validation.js';
 
-
-const DAILY_LIMIT = () => Number(process.env.EXTRACT_DAILY_LIMIT || 100);
 
 export default async (req: VercelRequest, res: VercelResponse) => {
   if (req.method !== 'POST') {
@@ -28,16 +27,13 @@ export default async (req: VercelRequest, res: VercelResponse) => {
     return res.status(400).json({ error: 'noteText: 1-4000 Zeichen' });
   }
 
-  // Per-user daily limit, shared counter document with the chat
-  const date = new Date().toISOString().slice(0, 10);
-  const ref = db().doc(`ai_usage/${uid}_${date}`);
-  await ref.set({ uid, date, extract: FieldValue.increment(1) }, { merge: true });
-  const usage = (await ref.get()).data() || {};
-  if ((usage.extract ?? 0) > DAILY_LIMIT()) {
-    return res.status(429).json({ error: 'Tageslimit erreicht, morgen geht es weiter.' });
-  }
-  if (!verified && (usage.chat ?? 0) + (usage.extract ?? 0) + (usage.transcribe ?? 0) > UNVERIFIED_AI_LIMIT) {
-    return res.status(429).json({ error: unverifiedHint });
+  // Per-user daily limit, shared counter document with the chat (free quota without an own key)
+  const userKey = await loadUserKey(uid);
+  try {
+    await countAiRequest(uid, 'extract', { verified, ownKey: !!userKey });
+  } catch (e) {
+    if (e instanceof HttpError) return res.status(e.status).json({ error: e.message });
+    throw e;
   }
   const allowClaude = true;
 
@@ -69,7 +65,7 @@ Rules: one item per separate thing to do; realistic durations between 5 and 480 
 
     const llm = await complete(
       { system: systemPrompt, messages: [{ role: 'user', content: noteText.slice(0, 8000) }], temperature: 0.2, maxTokens: 2000 },
-      { allowClaude }
+      { allowClaude, userKey }
     );
     console.log(`[AI] ${llm.provider} answered`);
 
@@ -86,7 +82,7 @@ Rules: one item per separate thing to do; realistic durations between 5 and 480 
           const est = await prompt(
             `How long does this task realistically take? Return ONLY JSON: {"min_minutes": <5-480>, "max_minutes": <5-480>}
 Task: "${item.title}"${item.description ? ` (${item.description})` : ''}`,
-            { allowClaude, temperature: 0.2, maxTokens: 100 }
+            { allowClaude, userKey, temperature: 0.2, maxTokens: 100 }
           );
           const parsed = extractJson(est.text);
           if (parsed && typeof parsed.min_minutes === 'number') {
@@ -113,6 +109,7 @@ Task: "${item.title}"${item.description ? ` (${item.description})` : ''}`,
 
     return res.status(200).json(output);
   } catch (error: any) {
+    if (error instanceof UserKeyError) return res.status(error.status).json({ error: error.message });
     console.error('Extraction error:', error);
     return res.status(500).json({
       error: error.message || 'Failed to extract items from note',

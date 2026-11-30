@@ -9,15 +9,15 @@
  * about people. Nothing is saved here: the user confirms each proposal in the app.
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { FieldValue } from 'firebase-admin/firestore';
-import { db, requireUserInfo, HttpError, UNVERIFIED_AI_LIMIT, unverifiedHint } from './_lib/firebaseAdmin.js';
-import { complete, extractJson, type LlmMessage } from './_lib/llm.js';
+import { db, requireUserInfo, HttpError } from './_lib/firebaseAdmin.js';
+import { complete, extractJson, UserKeyError, type LlmMessage } from './_lib/llm.js';
+import { loadUserKey } from './_lib/aiKeys.js';
+import { countAiRequest } from './_lib/aiQuota.js';
 import { zonedTimeToUtc } from '../packages/core/src/freeSlotScheduling.js';
 import { knowledgeContext, type KnowledgeContext, type PersonRef } from './_lib/knowledge.js';
 
 const MAX_MESSAGES = 30;
 const MAX_CHARS = 4000;
-const DAILY_LIMIT = () => Number(process.env.CHAT_DAILY_LIMIT || 150);
 
 export interface Proposal {
   kind: 'task' | 'event' | 'memory' | 'person_note';
@@ -117,16 +117,6 @@ async function openTasksSummary(uid: string): Promise<string> {
       return `- ${t.title}${t.importance ? ` [${t.importance}]` : ''}${dur ? ` (${dur})` : ''}${due ? ` fällig ${due}` : ''}`;
     });
   return lines.length ? lines.join('\n') : '(keine offenen Aufgaben)';
-}
-
-/** Counts requests per user and day; throws 429 above the limit. */
-async function checkQuota(uid: string, date: string, verified: boolean) {
-  const ref = db().doc(`ai_usage/${uid}_${date}`);
-  await ref.set({ uid, date, chat: FieldValue.increment(1) }, { merge: true });
-  const data = (await ref.get()).data() || {};
-  const count = data.chat ?? 0;
-  if (count > DAILY_LIMIT()) throw new HttpError(429, 'Tageslimit für den Chat erreicht, morgen geht es weiter.');
-  if (!verified && (data.chat ?? 0) + (data.extract ?? 0) + (data.transcribe ?? 0) > UNVERIFIED_AI_LIMIT) throw new HttpError(429, unverifiedHint);
 }
 
 /** "Jetzt" as ISO with offset plus the next days with their dates, so the model never has to count weekdays */
@@ -234,12 +224,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const nowText = now.toLocaleString('de-DE', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
     // the counter runs on the server's day (UTC) like notes and voice: a made-up time zone can't reset it
-    await checkQuota(uid, now.toISOString().slice(0, 10), verified);
+    const userKey = await loadUserKey(uid);
+    await countAiRequest(uid, 'chat', { verified, ownKey: !!userKey });
     const [tasks, know] = await Promise.all([openTasksSummary(uid), knowledgeContext(uid, now, tz)]);
 
     const llm = await complete(
       { system: systemPrompt(nowText, tz, tasks, dateContext(now, tz), know), messages, maxTokens: 1500, temperature: 0.4 },
-      { allowClaude: true }
+      { allowClaude: true, userKey }
     );
 
     const parsed = extractJson<{ reply?: unknown; proposals?: unknown }>(llm.text);
@@ -249,7 +240,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (proposals.length) reply = reply.replace(/\b(eingetragen|reingelegt|angelegt|hinzugefügt|gespeichert)\b/gi, 'vorgeschlagen');
     return res.status(200).json({ reply, proposals, provider: llm.provider });
   } catch (e: any) {
-    if (e instanceof HttpError) return res.status(e.status).json({ error: e.message });
+    if (e instanceof HttpError || e instanceof UserKeyError) return res.status(e.status).json({ error: e.message });
     console.error('[chat] failed', e);
     return res.status(502).json({ error: 'Die KI ist gerade nicht erreichbar. Versuch es gleich nochmal.' });
   }
