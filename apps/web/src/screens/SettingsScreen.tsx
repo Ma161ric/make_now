@@ -55,6 +55,8 @@ export const SettingsScreen: React.FC = () => {
         </Row>
       </section>
 
+      <AiSettings />
+
       <DataSettings onDeleted={async () => {
         // logout clears this device (chat, cached plans, local state)
         await logout().catch(() => {});
@@ -86,6 +88,104 @@ function learningText(l: { factor: number; active: boolean; days_needed: number 
   const pct = Math.round(Math.abs(l.factor - 1) * 100);
   return l.factor > 1 ? `DayFlow plant Aufgaben ${pct} % länger ein.` : `DayFlow plant Aufgaben ${pct} % kürzer ein.`;
 }
+
+type AiKeyInfo = { provider: 'groq' | 'anthropic'; last4: string; added_at: string };
+const PROVIDER_LABEL = { groq: 'Groq', anthropic: 'Anthropic' } as const;
+
+/** Free quota on DayFlow's key, or the user's own Groq/Anthropic key without that limit */
+const AiSettings: React.FC = () => {
+  const [info, setInfo] = useState<{ own_key: AiKeyInfo | null; used: number; free_limit: number } | null>(null);
+  const [provider, setProvider] = useState<'groq' | 'anthropic'>('groq');
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    account<{ ai?: { own_key: AiKeyInfo | null; used: number; free_limit: number } }>()
+      .then((r) => r.ai && setInfo(r.ai))
+      .catch(() => {});
+  }, []);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!key.trim()) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      const r = await account<{ own_key: AiKeyInfo }>({ action: 'ai_key_set', provider, key: key.trim() });
+      setInfo((i) => ({ used: i?.used ?? 0, free_limit: i?.free_limit ?? 20, own_key: r.own_key }));
+      setKey('');
+      setMessage('Schlüssel geprüft und gespeichert. Ab jetzt nutzt DayFlow deinen eigenen Zugang.');
+    } catch (err: any) {
+      setMessage(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!window.confirm('Eigenen Schlüssel entfernen? Danach gilt wieder das Gratis-Kontingent.')) return;
+    setBusy(true);
+    try {
+      await account({ action: 'ai_key_delete' });
+      setInfo((i) => (i ? { ...i, own_key: null } : i));
+      setMessage('Schlüssel entfernt.');
+    } catch (err: any) {
+      setMessage(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const own = info?.own_key;
+  return (
+    <section className={styles.section} aria-labelledby="ai-h">
+      <h2 id="ai-h">KI</h2>
+      {message && <p className={styles.notice} role="status">{message}</p>}
+      {own ? (
+        <Row
+          label="Eigener Schlüssel"
+          hint={`${PROVIDER_LABEL[own.provider]}, endet auf …${own.last4}. Chat und Notizen laufen über dein ${PROVIDER_LABEL[own.provider]}-Konto, ohne Tageslimit von DayFlow.${own.provider === 'anthropic' ? ' Spracheingabe nutzt weiter das Gratis-Kontingent.' : ''}`}
+        >
+          <button className={`${styles.ghost} ${styles.danger}`} onClick={remove} disabled={busy}>Entfernen</button>
+        </Row>
+      ) : (
+        <>
+          <Row
+            label="Gratis-Kontingent"
+            hint={`${info ? info.free_limit : 'Ein paar'} KI-Anfragen am Tag sind frei, Chat, Notizen und Spracheingabe zusammen. Um Mitternacht (UTC) geht es wieder bei 0 los.`}
+          >
+            {info && <span className={styles.value}>{Math.min(info.used, info.free_limit)} / {info.free_limit}</span>}
+          </Row>
+          <Row
+            stack
+            label="Eigenen Schlüssel eintragen"
+            hint="Ohne Tageslimit: Mit einem eigenen Schlüssel laufen deine Anfragen über dein Konto bei Groq oder Anthropic. Einen Groq-Schlüssel bekommst du unter console.groq.com/keys. DayFlow speichert ihn verschlüsselt und zeigt ihn nie wieder an."
+          >
+            <form className={styles.stack} onSubmit={save}>
+              <select className={styles.select} value={provider} onChange={(e) => setProvider(e.target.value as 'groq' | 'anthropic')} disabled={busy} aria-label="Anbieter">
+                <option value="groq">Groq</option>
+                <option value="anthropic">Anthropic</option>
+              </select>
+              <input
+                className={styles.input}
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={provider === 'groq' ? 'gsk_…' : 'sk-ant-…'}
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                disabled={busy}
+                aria-label="Schlüssel"
+              />
+              <button className={styles.ghost} type="submit" disabled={busy || !key.trim()}>{busy ? 'Wird geprüft …' : 'Prüfen und speichern'}</button>
+            </form>
+          </Row>
+        </>
+      )}
+    </section>
+  );
+};
 
 const DataSettings: React.FC<{ onDeleted: () => void }> = ({ onDeleted }) => {
   const [learned, setLearned] = useState<number | null>(null);

@@ -6,7 +6,7 @@
 
 | Schritt | Befehl | Was geprüft wird |
 |---|---|---|
-| Server-Tests | `npm run test:server` | Planer, Zeitleiste, Verschieben, Rückgängig, späte kurze Aufgaben, Sport-Ideen, Kalender-Links (Parsen, Wiederholungen, gesperrte Adressen), Web Push (RFC-Testvektor), GitHub-OIDC, OAuth-State, Lernen, wiederkehrende Aufgaben, Datumsangaben für den Assistenten |
+| Server-Tests | `npm run test:server` | Planer, Zeitleiste, Verschieben, Rückgängig, späte kurze Aufgaben, Sport-Ideen, Kalender-Links (Parsen, Wiederholungen, gesperrte Adressen), Web Push (RFC-Testvektor), GitHub-OIDC, OAuth-State, Lernen, wiederkehrende Aufgaben, Datumsangaben für den Assistenten, eigene KI-Schlüssel (Verschlüsselung, Kontingent, kein Rückfall auf den App-Schlüssel) |
 | Typprüfung | `npm run typecheck` | `packages/core` und `apps/web` |
 | Unit-Tests | `npm run test:once` | Vitest in `packages/core/test` und `apps/web/src/test` |
 | Build | `npm run build` | die App baut |

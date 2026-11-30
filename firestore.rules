@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Each user reads and writes only their own data. Everything not listed here is
 // denied, including the server-only collections (calendar_connections with the
-// Google tokens, dayflow_blocks, ai_usage, time_log writes).
+// Google tokens, dayflow_blocks, ai_usage, ai_keys with the users' own AI keys, time_log writes).
 service cloud.firestore {
   match /databases/{database}/documents {
 

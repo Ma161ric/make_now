@@ -15,7 +15,7 @@ Live: https://make-now.vercel.app · privat betriebenes Projekt, kostenlos
 | **Wissen** | Was der Assistent sich über dich merkt, und Personen mit Beschreibung und Notizen; alles ansehen, ändern, löschen (Knopf oben im Assistenten) |
 | **Woche** | Die sieben Tage mit Terminen und geplanten Blöcken |
 | **Aufgaben** | Alle Aufgaben mit Dauer, Wichtigkeit, Wiederholung (täglich bis monatlich), Suche |
-| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, „Chat auf allen Geräten“, Daten herunterladen und löschen |
+| **Einstellungen** | Kalender verbinden (Google oder Kalender-Link, z. B. iCloud), Planungsfenster und Grenzen, Sport, Erinnerungen, Design, KI (Gratis-Kontingent oder eigener Groq-/Anthropic-Schlüssel), „Chat auf allen Geräten“, Daten herunterladen und löschen |
 
 Dazu im Hintergrund:
 
@@ -25,6 +25,7 @@ Dazu im Hintergrund:
 - **Mehrere Geräte:** Einstellungen, offene Vorschläge, Abendrückblick und Onboarding sind auf allen Geräten gleich; den Chat-Verlauf auf Wunsch auch.
 - **Offline und Updates:** installierbar als App (PWA); eine neue Version wird beim Zurückholen aus dem Hintergrund automatisch geladen.
 - **Nutzungsstatistik:** anonyme Seitenaufrufe über Vercel Web Analytics (ohne Cookies).
+- **KI-Kosten:** Ohne eigenen Schlüssel gibt es ein kleines Gratis-Kontingent pro Tag (Standard 20 Anfragen) über den Schlüssel der App; mit eigenem Schlüssel laufen die Anfragen über das Konto des Nutzers.
 
 ## Aufbau
 
@@ -36,7 +37,7 @@ api/                 Vercel Functions (Server)
   chat.ts            Assistent
   extractFromNote.ts Notiz → Vorschläge
   transcribe.ts      Spracheingabe
-  account.ts         Daten herunterladen, Gelerntes zurücksetzen, Konto löschen
+  account.ts         Daten herunterladen, Gelerntes zurücksetzen, Konto löschen, eigener KI-Schlüssel
   health.ts          Erreichbarkeit
   cron/              plan-tomorrow (abends), remind (alle 5 min, von GitHub Actions)
   _lib/              gemeinsamer Server-Code
