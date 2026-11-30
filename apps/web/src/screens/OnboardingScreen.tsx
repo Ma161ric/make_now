@@ -6,9 +6,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { IconCheck } from '../components/Icons';
+import { useAuth } from '../auth/authContext';
+import { markOnboarded } from '../utils/onboarding';
 import styles from './OnboardingScreen.module.css';
 
-const finish = () => localStorage.setItem('onboarding-completed', 'true');
 
 const VisualChat = () => (
   <div className={styles.vChat}>
@@ -89,11 +90,13 @@ const steps = [
 export const OnboardingScreen: React.FC = () => {
   const [i, setI] = useState(0);
   const navigate = useNavigate();
+  const { firebaseUser, user } = useAuth();
+  const uid = firebaseUser?.uid || user?.id || '';
   const last = i === steps.length - 1;
   const step = steps[i];
 
   const done = (to: string) => {
-    finish();
+    if (uid) markOnboarded(uid);
     navigate(to);
   };
 
