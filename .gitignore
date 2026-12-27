@@ -10,6 +10,7 @@ coverage/
 
 # Build outputs
 dist/
+dist-demo/
 build/
 *.tsbuildinfo
 

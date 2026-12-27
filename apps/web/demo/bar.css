@@ -1,0 +1,45 @@
+/* The app's header grows by the strip's height, so everything that is measured from it still fits.
+   html:root, because the app's own styles load later. */
+html:root {
+  --demo-bar: 36px;
+  --header-height: calc(var(--nav-height) + var(--demo-bar) + env(safe-area-inset-top));
+}
+.app-header { padding-top: calc(var(--demo-bar) + env(safe-area-inset-top)) !important; }
+
+.demo-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  box-sizing: border-box;
+  height: calc(var(--demo-bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font: 500 13px/1 var(--font-body);
+  white-space: nowrap;
+}
+.demo-bar > span { flex: 1; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+.demo-bar button,
+.demo-bar a {
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* the chat page on computers has a fixed height that does not follow the header */
+@media (min-width: 769px) {
+  .app-main > :has(> section[aria-label='Chat']) { height: calc(100dvh - 72px - var(--demo-bar)) !important; }
+}
+@media (max-width: 768px) {
+  .demo-bar { padding-inline: 16px; }
+}
+@media (max-width: 560px) {
+  .demo-bar-long { display: none; }
+}
