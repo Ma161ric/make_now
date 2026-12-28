@@ -15,7 +15,7 @@ export default async (req: VercelRequest, res: VercelResponse) => {
 
   // Signed-in users only: this endpoint spends the AI key
   let uid: string;
-  let verified = false;
+  let verified: boolean;
   try {
     ({ uid, verified } = await requireUserInfo(req));
   } catch (e) {

@@ -23,13 +23,12 @@
  */
 import type { VercelRequest, VercelResponse } from './_lib/vercel.js';
 import { FieldValue } from 'firebase-admin/firestore';
-import { requireUser, HttpError } from './_lib/firebaseAdmin.js';
+import { db, requireUser, HttpError } from './_lib/firebaseAdmin.js';
 import * as google from './_lib/google.js';
 import { createState, verifyState, newBrowserNonce, STATE_COOKIE } from './_lib/oauthState.js';
 import { connectionRef, planForUser, getTimeline, getWeek, addAppointment, extendTask, placeTaskToday, resolveConflict, undoLast, logDone, moveBlock, UNDO_WINDOW_MS, DEFAULT_SETTINGS, type CalendarConnection, type CalendarSettings } from './_lib/planner.js';
 import { providerOf, NotConnectedError, NeedsReauthError, newFeedToken, readCalendarLink, openWorkspace } from './_lib/workspace.js';
 import { buildIcs, normalizeCalendarUrl } from './_lib/ics.js';
-import { db } from './_lib/firebaseAdmin.js';
 import { vapid, saveSubscription, removeSubscription, pushToUser, countDevices, isPushEndpoint } from './_lib/webpush.js';
 import { addDays, localDateString, zonedTimeToUtc } from '../packages/core/src/freeSlotScheduling.js';
 

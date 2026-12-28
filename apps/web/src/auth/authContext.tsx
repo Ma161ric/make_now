@@ -239,8 +239,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       await sendPasswordResetEmail(auth, email.trim());
     } catch (err: any) {
       if (err?.code === 'auth/user-not-found') return;
-      if (err?.code === 'auth/invalid-email' || err?.code === 'auth/missing-email') throw new Error('Gib zuerst eine gültige E-Mail-Adresse ein');
-      throw new Error(getErrorMessage(err));
+      if (err?.code === 'auth/invalid-email' || err?.code === 'auth/missing-email') throw new Error('Gib zuerst eine gültige E-Mail-Adresse ein', { cause: err });
+      throw new Error(getErrorMessage(err), { cause: err });
     }
   };
 

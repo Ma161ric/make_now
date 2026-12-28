@@ -100,7 +100,7 @@ export const CalendarSettings: React.FC = () => {
       params.delete('calendar');
       setParams(params, { replace: true });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // only once when the page opens, hence no dependencies
   }, []);
 
   // One source of truth for hours per day: the "Maximale Stunden pro Tag"

@@ -134,8 +134,7 @@ const localStorageMock = {
   },
 };
 
-// @ts-ignore
-globalThis.localStorage = localStorageMock;
+Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock, configurable: true, writable: true });
 
 // Mock window.matchMedia
 Object.defineProperty(globalThis, 'matchMedia', {
