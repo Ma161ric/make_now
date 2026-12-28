@@ -26,6 +26,11 @@ updates:
       - dependency-name: 'typescript'
         update-types: [version-update:semver-major]
     groups:
+      # vitest and its plugins only work in the same version
+      vitest:
+        patterns: ['vitest', '@vitest/*']
+      eslint:
+        patterns: ['eslint', '@eslint/*', '@typescript-eslint/*']
       minor-and-patch:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
