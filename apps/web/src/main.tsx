@@ -36,7 +36,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
         <AuthProvider>
           <PreferencesProvider>
             {/* react-router 7: startTransition and relative splat paths are the default now */}
-            <BrowserRouter basename="/">
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Routes>
               <Route path="/" element={<App />}>
                 <Route path="login" element={<LoginScreen />} />
@@ -68,8 +68,8 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
 // App Check (only with VITE_APPCHECK_SITE_KEY): start early so the first requests already carry a token
 void startAppCheck();
 
-// Installable app (PWA): register the service worker in production builds
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Installable app (PWA): register the service worker in production builds (not in the demo, see demo/)
+if ('serviceWorker' in navigator && import.meta.env.PROD && !import.meta.env.VITE_DEMO) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });

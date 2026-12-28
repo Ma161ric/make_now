@@ -4,6 +4,8 @@ Ein Tagesplaner, der deine Aufgaben selbst in die freien Lücken deines Kalender
 Du schreibst oder sagst, was ansteht; der Assistent macht daraus Aufgaben und Termine,
 und DayFlow plant sie um deine Termine herum.
 
+**[Demo ausprobieren](https://ma161ric.github.io/make_now/)**: Beispieldaten, ohne Konto
+
 Live: https://make-now.vercel.app · privat betriebenes Projekt, kostenlos
 
 ## Was die App kann
@@ -32,6 +34,7 @@ Dazu im Hintergrund:
 
 ```
 apps/web/            React + Vite, die App (Firebase Auth, Firestore direkt für Aufgaben und den Geräte-Sync)
+apps/web/demo/       Demo ohne Konto: dieselbe App mit Beispieldaten, siehe unten
 packages/core/       Logik ohne I/O: Modelle, Planung in freie Lücken, Validierung
 api/                 Vercel Functions (Server)
   calendar.ts        Kalender, Planung, Blöcke, Erinnerungen (eine Funktion, viele Aktionen)
@@ -50,6 +53,17 @@ adr/                 Architekturentscheidungen
 ```
 
 Mehr dazu: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+## Demo
+
+Die [Demo](https://ma161ric.github.io/make_now/) ist die echte App ohne Server. `apps/web/demo/` tauscht beim Bauen nur aus, was nach draußen geht:
+
+- **Planung:** der echte Server-Code aus `api/calendar.ts`, er läuft im Browser
+- **Datenbank und Anmeldung:** ein kleiner Ersatz für Firebase, die Daten bleiben im Browser-Tab
+- **Assistent:** feste Regeln statt KI (`demo/assistant.ts`)
+- **Uhr:** der Demo-Tag beginnt immer um 11:05, damit gerade etwas läuft
+
+`npm run dev:demo -w @make-now/web` startet sie lokal. `.github/workflows/demo.yml` testet sie bei jedem Pull Request und veröffentlicht sie von `main`.
 
 ## Entwickeln
 
